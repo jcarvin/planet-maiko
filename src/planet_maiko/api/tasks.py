@@ -172,58 +172,24 @@ def start_task(task_id):
     return jsonify(task.to_dict())
 
 
-def _maybe_push_close_to_linear(task, target_state_type):
-    """Opt-in: if task.extra.linear_sync_close is set, push a state
-    update back to the linked Linear issue.
+def _maybe_push_close_to_tracker(task, target_state_type):
+    """Opt-in: if the task's tracker link has sync_close set, push a
+    state update back to the linked issue.
 
     target_state_type should be "completed" (for done) or "canceled"
-    (for cancelled). We look up the team's first WorkflowState with
-    that type — Linear workflow states are per-team, so we pick the
-    default destination rather than hardcoding a stateId.
+    (for cancelled). Dispatch goes through plugins.trackers, which picks
+    the tracker by the link's kind (legacy linear_* keys included).
 
     Best-effort: any failure logs a warning and returns. We never
-    fail the task-close because Linear sync misbehaved; the Maiko
+    fail the task-close because tracker sync misbehaved; the Maiko
     state change is the source of truth locally.
     """
-    import logging as _logging
-    _log = _logging.getLogger(__name__)
-    extra = task.extra or {}
-    if not extra.get("linear_sync_close"):
-        return
-    issue_id = extra.get("linear_id") or extra.get("linear_identifier")
-    if not issue_id:
-        return
-    team_id = extra.get("linear_team_id")
-    if not team_id:
-        # Fallback to the configured team. Works when the issue was
-        # created against it (the common case).
-        from planet_maiko.config import load_config
-        team_id = (load_config().get("linear") or {}).get("team_id")
-    if not team_id:
-        _log.warning(f"[linear-sync] No team_id for task {task.id}, skipping")
-        return
+    from planet_maiko.plugins.trackers import push_close_to_tracker
+    return push_close_to_tracker(task, target_state_type)
 
-    try:
-        from planet_maiko.plugins.clients.linear_client import LinearClient
-        client = LinearClient()
-        meta = client.team_meta(team_id)
-        target_state = next(
-            (s for s in (meta.get("states") or [])
-             if s.get("type") == target_state_type),
-            None,
-        )
-        if not target_state:
-            _log.warning(
-                f"[linear-sync] Team {team_id} has no {target_state_type!r} state"
-            )
-            return
-        client.update_issue(issue_id, stateId=target_state["id"])
-        _log.info(
-            f"[linear-sync] Pushed {target_state_type} to Linear issue "
-            f"{extra.get('linear_identifier')} ({issue_id})"
-        )
-    except Exception as e:
-        _log.warning(f"[linear-sync] close-sync failed for task {task.id}: {e}")
+
+# Back-compat name for any external caller.
+_maybe_push_close_to_linear = _maybe_push_close_to_tracker
 
 
 def _clear_task_dependents(task):
@@ -264,9 +230,9 @@ def complete_task(task_id):
     worktree itself is just throwaway scratch space at this point."""
     from planet_maiko.agents.runtime import cleanup_task_worktree
     task = db.get_or_404(Task, task_id)
-    # Push to Linear before we delete the task row (extra disappears with
-    # the row). Best-effort — won't block the delete on Linear issues.
-    _maybe_push_close_to_linear(task, "completed")
+    # Push to the tracker before we delete the task row (extra disappears
+    # with the row). Best-effort — won't block the delete on tracker issues.
+    _maybe_push_close_to_tracker(task, "completed")
     cleanup_task_worktree(task)
     _clear_task_dependents(task)
     db.session.delete(task)
@@ -296,7 +262,7 @@ def cancel_task(task_id):
     from planet_maiko.models.agent_job import AgentJob
     task = db.get_or_404(Task, task_id)
     stopped = stop_agent_session(task_id)
-    _maybe_push_close_to_linear(task, "canceled")
+    _maybe_push_close_to_tracker(task, "canceled")
     task.status = "cancelled"
     task.updated_at = datetime.now(timezone.utc)
     # Cascade: any AgentJob linked to this task that isn't already
@@ -619,41 +585,57 @@ def _coerce_task_type_for_role(task, role):
         task.type = coerced
 
 
-@tasks_bp.route("/tasks/<task_id>/linear", methods=["POST"])
-def send_task_to_linear(task_id):
-    """Create a Linear issue from a Maiko task.
+def _link_response(link, task):
+    """Response body for a tracker link. Keeps the legacy linear_* keys
+    so older clients keep working."""
+    body = {
+        "tracker": link,
+        "kind": link.get("kind"),
+        "key": link.get("key"),
+        "url": link.get("url") or task.url,
+    }
+    if link.get("kind") == "linear":
+        body["linear_id"] = link.get("id")
+        body["linear_identifier"] = link.get("key")
+        body["linear_url"] = link.get("url") or task.url
+    return body
 
-    Stores the new Linear id/identifier/url on task.extra so the UI can
-    deep-link and avoid creating duplicates.
 
-    Accepts an optional body with any of:
+@tasks_bp.route("/tasks/<task_id>/tracker", methods=["POST"])
+def send_task_to_tracker(task_id, tracker=None):
+    """Create an issue in the active tracker from a Maiko task.
+
+    Stores the link on task.extra["tracker"] (plus tracker-specific
+    keys, e.g. linear_* for Linear) so the UI can deep-link and avoid
+    creating duplicates.
+
+    Accepts an optional body with tracker-specific fields. For Linear:
       title, description, state_id, priority (0-4), cycle_id, project_id,
       label_ids[], assignee_id, parent_id, estimate, due_date (YYYY-MM-DD),
-      team_id, sync_close (bool — opt-in to close the Linear issue when
-      this task closes; off by default).
+      team_id, sync_close (bool — opt-in to close the issue when this
+      task closes; off by default).
     """
-    from planet_maiko.plugins.clients.linear_client import LinearClient
-    from planet_maiko.plugins.builtin.linear import MAIKO_TO_LINEAR_PRIORITY
-    from planet_maiko.config import load_config
+    from planet_maiko.plugins.trackers import get_active_tracker, get_task_link
 
     task = db.get_or_404(Task, task_id)
     extra = dict(task.extra or {})
 
-    # If this task is already linked to a Linear issue (either sent before
-    # or imported from Linear originally), hand back what we have.
-    if extra.get("linear_identifier") or extra.get("identifier"):
-        return jsonify({
-            "already_synced": True,
-            "linear_id": extra.get("linear_id"),
-            "linear_identifier": extra.get("linear_identifier") or extra.get("identifier"),
-            "linear_url": extra.get("linear_url") or task.url,
-        })
+    # If this task is already linked to an issue (either sent before
+    # or imported originally), hand back what we have.
+    link = get_task_link(task)
+    if link is None and extra.get("identifier"):
+        # Imported Linear rows without linear_id still count as linked.
+        link = {"kind": "linear", "id": extra.get("linear_id"),
+                "key": extra.get("identifier"), "url": task.url}
+    if link:
+        return jsonify({"already_synced": True, **_link_response(link, task)})
+
+    if tracker is None:
+        tracker = get_active_tracker()
+    if tracker is None:
+        return jsonify({"error": "No issue tracker configured — pick one in Settings"}), 400
 
     data = request.get_json(silent=True) or {}
-    linear_cfg = (load_config().get("linear") or {})
-    team_id = data.get("team_id") or linear_cfg.get("team_id")
-    if not team_id:
-        return jsonify({"error": "Linear team not configured — pick one in Settings"}), 400
 
     # Description falls back chain: explicit > task.extra.description >
     # originating pupdate body.
@@ -664,84 +646,63 @@ def send_task_to_linear(task_id):
             description = task.source_pupdate.body or ""
     description = description or None
 
-    # Priority: explicit numeric > mapped from task priority name.
-    priority = data.get("priority")
-    if priority is None:
-        priority = MAIKO_TO_LINEAR_PRIORITY.get(
-            (task.priority or "normal").lower(), 3,
-        )
-
-    # Due date: explicit > task.due_date. Linear wants YYYY-MM-DD.
-    due_date = data.get("due_date")
-    if due_date is None and task.due_date is not None:
-        try:
-            due_date = task.due_date.isoformat()
-        except Exception:
-            due_date = None
-
+    opts = {k: v for k, v in data.items() if k != "description"}
     try:
-        client = LinearClient()
-        issue = client.create_issue(
-            team_id=team_id,
-            title=data.get("title") or task.title,
-            description=description,
-            stateId=data.get("state_id"),
-            priority=priority,
-            estimate=data.get("estimate"),
-            assigneeId=data.get("assignee_id"),
-            labelIds=data.get("label_ids") or None,
-            cycleId=data.get("cycle_id"),
-            projectId=data.get("project_id") or linear_cfg.get("default_project_id"),
-            parentId=data.get("parent_id"),
-            dueDate=due_date,
-        )
+        issue = tracker.create_issue(task, description, **opts)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
-        return jsonify({"error": f"Linear create failed: {e}"}), 502
+        return jsonify({"error": f"{tracker.display_name} create failed: {e}"}), 502
 
-    extra["linear_id"] = issue.get("id")
-    extra["linear_identifier"] = issue.get("identifier")
-    extra["linear_url"] = issue.get("url")
-    extra["linear_team_id"] = team_id
-    # Persist cycle membership from the modal payload — the next
-    # poll's sync_statuses() will keep it fresh if the issue moves
-    # between cycles in Linear.
-    if data.get("cycle_id"):
-        extra["linear_cycle_id"] = data.get("cycle_id")
-        if data.get("cycle_number") is not None:
-            extra["linear_cycle_number"] = data.get("cycle_number")
-        if data.get("cycle_name"):
-            extra["linear_cycle_name"] = data.get("cycle_name")
-    # Opt-in close-sync — persists on the task. /tasks/:id/done + cancel
-    # check this flag before pushing a state update back to Linear.
-    if data.get("sync_close"):
-        extra["linear_sync_close"] = True
+    tracker.link_task(extra, issue, **opts)
     task.extra = extra
     # Pin the URL onto task.url too so existing link affordances work.
     if not task.url and issue.get("url"):
         task.url = issue["url"]
     db.session.commit()
-    return jsonify({
-        "success": True,
-        "linear_id": issue.get("id"),
-        "linear_identifier": issue.get("identifier"),
-        "linear_url": issue.get("url"),
-    }), 201
+    return jsonify({"success": True, **_link_response(extra["tracker"], task)}), 201
+
+
+@tasks_bp.route("/tasks/<task_id>/linear", methods=["POST"])
+def send_task_to_linear(task_id):
+    """Alias of POST /tasks/<id>/tracker pinned to Linear."""
+    from planet_maiko.plugins.trackers import get_tracker
+    return send_task_to_tracker(task_id, tracker=get_tracker("linear"))
+
+
+def _run_tracker_import(tracker):
+    """Import issues, then upsert projects — same stats shape as the
+    Linear plugin's "import" setup action."""
+    stats = tracker.import_issues()
+    try:
+        projects = tracker.fetch_projects()
+        stats["projects_created"] = stats.get("projects_created", 0) + projects.get("created", 0)
+        stats["projects_updated"] = stats.get("projects_updated", 0) + projects.get("updated", 0)
+    except Exception as e:
+        stats["led_projects_note"] = f"led-project import failed: {e}"
+    return stats
+
+
+@tasks_bp.route("/tasks/import-tracker", methods=["POST"])
+def import_from_tracker(tracker=None):
+    """Synchronous import from the active tracker for the Tasks-page
+    quick button. Shows "N tasks came in" immediately.
+    """
+    from planet_maiko.plugins.trackers import get_active_tracker
+    if tracker is None:
+        tracker = get_active_tracker()
+    if tracker is None:
+        return jsonify({"error": "No issue tracker configured — pick one in Settings"}), 400
+    try:
+        stats = _run_tracker_import(tracker)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    return jsonify(stats)
 
 
 @tasks_bp.route("/tasks/import-linear", methods=["POST"])
 def import_from_linear():
-    """Synchronous Linear import for the Tasks-page quick button.
-
-    Same work as the Settings → Linear → "Import from Linear" setup
-    action, just run inline so the button can show "N tasks came in"
-    immediately. Both paths delegate to LinearPlugin.run_setup_action
-    so the import logic lives in one place.
-    """
-    from planet_maiko.plugins.builtin.linear import LinearPlugin
-    try:
-        stats = LinearPlugin().run_setup_action("import")
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-    return jsonify(stats)
+    """Alias of POST /tasks/import-tracker pinned to Linear. Same work as
+    the Settings → Linear → "Import from Linear" setup action."""
+    from planet_maiko.plugins.trackers import get_tracker
+    return import_from_tracker(tracker=get_tracker("linear"))

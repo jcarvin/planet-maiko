@@ -176,7 +176,7 @@ def _act_create_task_from_pupdate(automation, config, pupdate=None, context=None
             existing_extra = dict(existing.extra or {})
             for key in ("repo", "linear_id", "identifier",
                         "linear_cycle_id", "linear_cycle_number",
-                        "linear_cycle_name"):
+                        "linear_cycle_name", "tracker"):
                 if new_pup_extra.get(key) and not existing_extra.get(key):
                     existing_extra[key] = new_pup_extra[key]
                     logger.info(
@@ -237,7 +237,7 @@ def _act_create_task_from_pupdate(automation, config, pupdate=None, context=None
         pup_extra_snap = pupdate.extra or {}
         task_extra_snapshot = {"description": pupdate.body or "", "repo": pup_extra_snap.get("repo") or ""}
         for key in ("linear_id", "identifier", "linear_cycle_id",
-                    "linear_cycle_number", "linear_cycle_name"):
+                    "linear_cycle_number", "linear_cycle_name", "tracker"):
             if pup_extra_snap.get(key) is not None:
                 task_extra_snapshot[key] = pup_extra_snap[key]
         memo_extra = {
@@ -301,9 +301,11 @@ def _act_create_task_from_pupdate(automation, config, pupdate=None, context=None
     # Carry integration-specific identifiers through so downstream
     # sync (e.g. Linear status mirroring) can find the task by its
     # source id. Narrow list — don't leak unrelated pupdate fields.
+    # "tracker" is the generic link dict (plugins/trackers.py).
     for key in (
         "linear_id", "identifier",
         "linear_cycle_id", "linear_cycle_number", "linear_cycle_name",
+        "tracker",
     ):
         if pup_extra.get(key) is not None:
             extra[key] = pup_extra[key]
