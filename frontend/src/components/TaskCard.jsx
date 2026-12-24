@@ -12,6 +12,7 @@ import { renderMarkdown } from "../utils/markdown";
 import { formatRepo, useDefaultOrg } from "../utils/repo";
 import LinearCreateModal from "./LinearCreateModal";
 import ModalPortal from "./ModalPortal";
+import { APP_NAME } from "../copy";
 
 const STATUS_COLORS = {
   new: "var(--text-muted)", in_progress: "#60a5fa", waiting: "#fbbf24",
@@ -147,7 +148,7 @@ export default function TaskCard({
               title={
                 (t.metadata?.pattern || []).length
                   ? `Auto-spawned from incident: ${(t.metadata?.pattern || []).join(" + ")}`
-                  : "Auto-spawned by Maiko"
+                  : `Auto-spawned by ${APP_NAME}`
               }
             >
               <Zap size={9} /> auto

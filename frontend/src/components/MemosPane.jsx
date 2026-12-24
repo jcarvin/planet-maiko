@@ -19,6 +19,7 @@ import PupdateSnapshot from "./memos/PupdateSnapshot";
 import RepoPickerModal from "./RepoPickerModal";
 import "./RepoPickerModal.css";
 import GateReviewModal from "./GateReviewModal";
+import { NOUNS } from "../copy";
 
 /**
  * Home's unified Memos pane — the single surface for every
@@ -407,7 +408,7 @@ export default function MemosPane() {
                   await api.rejectWorkflowNode(it.run_id, it.node_run_id);
                 }
                 if (it.memo_id) await api.dismissMemo(it.memo_id).catch(() => {});
-                showToast(verb === "approve" ? "Approved 🐾" : "Rejected", "normal");
+                showToast(verb === "approve" ? "Approved" : "Rejected", "normal");
                 fetchQueue();
               } catch (err) {
                 showToast("Couldn't " + verb + ": " + (err.message || "unknown"), "high");
@@ -554,7 +555,7 @@ export default function MemosPane() {
                     onClick={async () => {
                       try {
                         await api.launchAgentFromMemo(it.memo_id, {});
-                        showToast("Agent queued — check Agents tab", "normal");
+                        showToast(`Agent queued. See the ${NOUNS.crew} page.`, "normal");
                         fetchQueue();
                       } catch (err) {
                         showToast("Couldn't launch agent: " + (err.message || "unknown"), "high");

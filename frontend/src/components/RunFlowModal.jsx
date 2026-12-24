@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { showToast } from "./Toast";
 import { GitBranch, X, Play } from "@icons";
 import ModalPortal from "./ModalPortal";
+import { NOUNS } from "../copy";
 
 // Launch a saved flow on an existing task: pick a flow, optionally tweak the
 // kickoff input + repo (both prefilled from the task), and run it. The run is
@@ -36,7 +37,7 @@ export default function RunFlowModal({ task, onClose, onLaunched }) {
         input: input.trim() || undefined,
         scope_repo: repo.trim() || undefined,
       });
-      showToast("Flow launched 🐾 — see Workshop › Flows", "normal");
+      showToast(`Flow started. See ${NOUNS.workshop} › Flows.`, "normal");
       onLaunched?.(res);
       onClose?.();
     } catch (err) {

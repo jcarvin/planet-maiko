@@ -156,17 +156,16 @@ export default function Layout() {
       {showIdlePrompt && (
         <div className="modal-overlay">
           <div className="idle-modal">
-            <div style={{ fontSize: 32, textAlign: "center", marginBottom: 12 }}>🐕💤</div>
-            <h3 style={{ textAlign: "center", marginBottom: 8 }}>Still working?</h3>
+                        <h3 style={{ textAlign: "center", marginBottom: 8 }}>Still working?</h3>
             <p style={{ textAlign: "center", fontSize: 13, color: "var(--text-dim)", marginBottom: 16 }}>
-              Maiko hasn't seen any activity for 2 hours. Want to keep the server running, or let Maiko sleep?
+              No activity for 2 hours. Keep the server running, or stop it?
             </p>
             <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               <button className="btn btn-primary" onClick={handleStillWorking}>
-                I'm still here!
+                Keep running
               </button>
               <button className="btn" onClick={handleLetMaikoSleep}>
-                Let Maiko sleep
+                Stop server
               </button>
             </div>
           </div>

@@ -21,6 +21,7 @@ import { kindColor, edgeValid } from "./kinds";
 import { api } from "../../../api/client";
 import { showToast } from "../../Toast";
 import ModalPortal from "../../ModalPortal";
+import { NOUNS, cap } from "../../../copy";
 
 const nodeTypes = { role: RoleNode, gate: GateNode, trigger: TriggerNode, action: ActionNode };
 const edgeTypes = { loop: LoopEdge };
@@ -331,7 +332,7 @@ export default function FlowEditor({ workflow, types, onSaved, onClose, onRan })
         input: runTask.trim(),
         scope_repo: scopeRepo.trim() || undefined,
       });
-      showToast("Flow is running 🐾", "normal");
+      showToast("Flow is running", "normal");
       onRan?.(runRes);
     } catch (err) {
       showToast(err.message || "Couldn't start the run", "high");
@@ -391,10 +392,10 @@ export default function FlowEditor({ workflow, types, onSaved, onClose, onRan })
           <button
             className="flow-palette-item"
             onClick={() => addTrigger("pupdate")}
-            title="Start this flow when a matching pupdate arrives"
+            title={`Start this flow when a matching ${NOUNS.update} arrives`}
           >
             <span className="flow-palette-icon"><Crystal size={16} /></span>
-            <span className="flow-palette-name">Pupdate trigger</span>
+            <span className="flow-palette-name">{cap(NOUNS.update)} trigger</span>
           </button>
           <button
             className="flow-palette-item"

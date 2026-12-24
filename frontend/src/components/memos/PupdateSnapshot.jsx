@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, ExternalLink } from "@icons";
 import { renderMarkdown } from "../../utils/markdown";
+import { NOUNS } from "../../copy";
 
 
 
@@ -17,7 +18,7 @@ export default function PupdateSnapshot({ snap }) {
         type="button"
         className="pupdate-snapshot-head"
         onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        title={hasBody ? "Show triggering pupdate" : "Triggering pupdate"}
+        title={hasBody ? `Show triggering ${NOUNS.update}` : `Triggering ${NOUNS.update}`}
       >
         {hasBody && (open ? <ChevronDown size={10} /> : <ChevronRight size={10} />)}
         <span className="pupdate-snapshot-label">Triggered by</span>

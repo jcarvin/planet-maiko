@@ -7,6 +7,7 @@ import { relativeTime } from "../../utils/dates";
 import ConfirmModal from "../ConfirmModal";
 import FlowEditor from "./flow/FlowEditor";
 import RunView from "./flow/RunView";
+import { NOUNS } from "../../copy";
 
 // The Flows surface: a list of saved flows + the editor. `editing` is
 // the view switch — undefined shows the list, null opens a fresh flow,
@@ -73,7 +74,7 @@ export default function FlowsTab() {
         onSaved={() => {
           setEditing(undefined);
           load();
-          showToast("Flow saved 🐾", "normal");
+          showToast("Flow saved", "normal");
         }}
         onRan={(runRes) => { setEditing(undefined); setViewingRun(runRes.id); }}
       />
@@ -128,7 +129,7 @@ export default function FlowsTab() {
   const handleArm = async (f) => {
     try {
       await api.armWorkflow(f.id, !f.trigger_armed);
-      showToast(f.trigger_armed ? "Flow paused" : "Flow armed 🐾", "normal");
+      showToast(f.trigger_armed ? "Flow paused" : "Flow armed", "normal");
       load();
     } catch (err) {
       showToast(err.message || "Toggle failed", "high");
@@ -223,7 +224,7 @@ export default function FlowsTab() {
                       className={`btn btn-sm flow-arm-btn${f.trigger_armed ? " armed" : ""}`}
                       onClick={() => handleArm(f)}
                       title={f.trigger_armed
-                        ? "Armed — firing on matching pupdates. Click to pause."
+                        ? `Armed: runs on matching ${NOUNS.updates}. Click to pause.`
                         : "Paused. Click to arm (go live)."}
                     >
                       {f.trigger_armed ? "● Armed" : "Paused"}

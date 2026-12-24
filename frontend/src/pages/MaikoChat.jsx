@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { api } from "../api/client";
 import { Send, Loader } from "@icons";
 import "./MaikoChat.css";
+import { HOST_NAME, NOUNS } from "../copy";
 
 /**
  * Maiko's chat page — global conversation with the controller. Mirrors
@@ -175,8 +176,8 @@ export default function MaikoChat() {
       <header className="maiko-chat-header">
         <img src="/icon.svg" alt="" className="maiko-chat-avatar" />
         <div>
-          <h1 className="maiko-chat-title">Maiko</h1>
-          <div className="maiko-chat-sub">she sees the pack. ask her anything.</div>
+          <h1 className="maiko-chat-title">{HOST_NAME}</h1>
+          <div className="maiko-chat-sub">Ask about your agents, tasks and automations.</div>
         </div>
       </header>
 
@@ -186,7 +187,7 @@ export default function MaikoChat() {
         )}
         {!loading && messages.length === 0 && (
           <div className="maiko-chat-empty">
-            Nothing here yet. Ask what an agent is up to, what automations are set, what tasks are open, or whatever else.
+            No messages yet. Ask what an agent is doing, which automations are set, or what tasks are open.
           </div>
         )}
         {messages.map((m) => (
@@ -211,7 +212,7 @@ export default function MaikoChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKey}
-          placeholder="Ask Maiko anything. Shift or Cmd+Enter for a newline."
+          placeholder={`${NOUNS.askHost} anything. Shift or Cmd+Enter for a newline.`}
           rows={2}
         />
         <button

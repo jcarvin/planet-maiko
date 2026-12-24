@@ -198,7 +198,7 @@ export default function OverviewPane() {
       const data = await api.refreshHomeOverview();
       setOverview(data.overview);
       setGeneratedAt(data.generated_at);
-      showToast("Fresh overview ☀️", "normal");
+      showToast("Overview refreshed", "normal");
     } catch (err) {
       showToast(err.message || "Couldn't refresh", "high");
     }
@@ -231,8 +231,8 @@ export default function OverviewPane() {
     try {
       const repo = memo.extra?.repo || memo.extra?.draft?.repo;
       const toastMsg = type === "investigation"
-        ? "Investigation queued 🐾"
-        : "Task created 🐾";
+        ? "Investigation queued"
+        : "Task created";
       const res = await api.createTask({
         title: memo.title || "New task",
         type,
@@ -283,7 +283,7 @@ export default function OverviewPane() {
       else if (action === "cancel") await api.cancelTask(id);
       else if (action === "launch") {
         await api.launchTask(id);
-        showToast("On the way 🐾", "normal");
+        showToast("Started", "normal");
       }
       fetchAll();
     } catch (err) {
@@ -398,7 +398,7 @@ export default function OverviewPane() {
             aria-hidden="true"
             onError={(e) => { e.currentTarget.style.display = "none"; }}
           />
-          <h1 className="overview-greeting">{overview.greeting || "Hi 🐾"}</h1>
+          <h1 className="overview-greeting">{overview.greeting || "Hello"}</h1>
         </div>
         <button
           className="overview-refresh"

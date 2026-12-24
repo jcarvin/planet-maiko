@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trash2, RefreshCw } from "@icons";
 import { api } from "../../api/client";
+import { APP_NAME } from "../../copy";
 
 /**
  * Worktree maintenance — disk-cleanup controls for agent worktrees.
@@ -96,7 +97,7 @@ export default function WorktreeMaintenanceSection({ config, setConfig }) {
         <div className="integration-section">
           <div className="setup-hint">
             Agent runs create working directories on disk — git worktrees
-            inside each repo and scratch dirs in Maiko's data folder. They
+            inside each repo and scratch dirs in {APP_NAME}'s data folder. They
             normally clean themselves up when a task closes, but abandoned
             runs and crashed kickoffs accumulate. The sweep removes
             directories older than the chosen age whose agent job is in a

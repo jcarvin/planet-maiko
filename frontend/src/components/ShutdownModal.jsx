@@ -3,6 +3,7 @@ import { Power, Moon, Loader, Check, X } from "@icons";
 import { api } from "../api/client";
 import ModalPortal from "./ModalPortal";
 import "./ShutdownModal.css";
+import { NOUNS } from "../copy";
 
 // Each step has a running line ("putting agents to bed…") and a
 // done-line template fed by the server's response counts. Order
@@ -11,49 +12,49 @@ const STEPS = [
   {
     name: "stop_agents",
     label: "Stop active agents",
-    narrator: "Putting the agents to bed…",
-    done: (r) => `${r.stopped || 0} agents tucked in`,
+    narrator: "Stopping agents…",
+    done: (r) => `${r.stopped || 0} agents stopped`,
   },
   {
     name: "cleanup_worktrees",
     label: "Clean up worktrees",
-    narrator: "Tidying up the workrooms…",
+    narrator: "Cleaning up worktrees…",
     done: (r) => {
       const parts = [];
       if (r.cleaned) parts.push(`${r.cleaned} cleaned`);
-      if (r.orphaned) parts.push(`${r.orphaned} orphans swept`);
+      if (r.orphaned) parts.push(`${r.orphaned} orphans removed`);
       return parts.join(" · ") || "nothing to clean";
     },
   },
   {
     name: "prune_pupdates",
-    label: "Prune old pupdates",
-    narrator: "Quieting old pupdates…",
-    done: (r) => `shhhh'd ${r.deleted || 0} pupdates`,
+    label: `Prune old ${NOUNS.updates}`,
+    narrator: `Pruning old ${NOUNS.updates}…`,
+    done: (r) => `${r.deleted || 0} ${NOUNS.updates} pruned`,
   },
   {
     name: "prune_messages",
     label: "Prune old agent messages",
-    narrator: "Archiving old conversations…",
+    narrator: "Archiving old messages…",
     done: (r) => `${r.deleted || 0} messages archived`,
   },
   {
     name: "prune_signals",
     label: "Prune trained-on signals",
-    narrator: "Clearing out yesterday's training notes…",
-    done: (r) => `${r.deleted || 0} old signals swept`,
+    narrator: "Pruning old signals…",
+    done: (r) => `${r.deleted || 0} signals pruned`,
   },
   {
     name: "prune_dismissed",
     label: "Forget dismissed items",
-    narrator: "Forgetting the stuff you let go of…",
-    done: (r) => `${r.deleted || 0} dismissed items forgotten`,
+    narrator: "Removing dismissed items…",
+    done: (r) => `${r.deleted || 0} dismissed items removed`,
   },
   {
     name: "stop_server",
     label: "Stop the server",
-    narrator: "Dimming the lights…",
-    done: () => "Goodnight 🌙",
+    narrator: "Stopping the server…",
+    done: () => "Stopped",
     terminal: true,  // after this, no more API calls will succeed
   },
 ];
@@ -146,7 +147,7 @@ export default function ShutdownModal({ onClose }) {
               step: step.name,
               status: "done",
               narrator: step.narrator,
-              doneLine: "Goodnight 🌙",
+              doneLine: "Stopped",
             };
             return updated;
           });
@@ -224,11 +225,11 @@ function PreviewStage({ preview, selected, onToggle, onCancel, onConfirm }) {
     <>
       <div className="shutdown-header">
         <Power size={18} />
-        <h3>Settle in for the night?</h3>
+        <h3>Shut down for the day?</h3>
       </div>
       <p className="shutdown-intro">
-        Before Maiko sleeps, she can tidy up a few things. Everything below is
-        reversible until you hit <strong>Tuck us in</strong>.
+        Choose what to clean up before shutting down. Nothing happens until
+        you click <strong>Shut down</strong>.
       </p>
 
       <div className="shutdown-steps-list">
@@ -261,9 +262,9 @@ function PreviewStage({ preview, selected, onToggle, onCancel, onConfirm }) {
           {totalPruned > 0 ? `About ${totalPruned} items will be pruned` : "Nothing to prune"}
         </span>
         <div className="shutdown-actions">
-          <button className="btn" onClick={onCancel}>Not tonight</button>
+          <button className="btn" onClick={onCancel}>Cancel</button>
           <button className="btn btn-primary" onClick={onConfirm}>
-            <Moon size={12} /> Tuck us in
+            <Moon size={12} /> Shut down
           </button>
         </div>
       </div>
@@ -279,7 +280,7 @@ function ProgressStage({ log, done, onClose }) {
         {done ? "🌙" : "🔥"}
       </div>
       <div className="shutdown-scene-caption">
-        {done ? "Everyone's dreaming" : "Maiko is settling in for the night…"}
+        {done ? "All done" : "Shutting down…"}
       </div>
 
       <div className="shutdown-log">

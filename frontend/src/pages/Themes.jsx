@@ -180,7 +180,7 @@ export default function Themes() {
       <div className="themes-header">
         <h2><Palette size={18} /> Themes</h2>
         <p className="themes-sub">
-          Craft your own color palette for Maiko. Saved themes appear in the theme menu at the top right.
+          Create your own color palette. Saved themes appear in the theme menu at the top right.
         </p>
       </div>
 

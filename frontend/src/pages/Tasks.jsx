@@ -15,6 +15,7 @@ import {
 } from "@icons";
 import "./Tasks.css";
 import "./cards.css";
+import { HOST_NAME, NOUNS } from "../copy";
 
 // Type / priority enums duplicated across forms used to drift —
 // hoisted here so the create form, edit form, and the generated-tasks
@@ -89,7 +90,7 @@ export default function Tasks() {
     else if (action === "launch") {
       try {
         await api.launchTask(id);
-        showToast("On the way 🐾", "normal");
+        showToast("Started", "normal");
       } catch (err) {
         showToast("Couldn't launch: " + err.message, "high");
       }
@@ -269,7 +270,7 @@ export default function Tasks() {
         <div className="empty-state">
           <CheckSquare size={36} className="empty-icon" />
           <div className="empty-title">Nothing on your plate</div>
-          <div className="empty-sub">Tasks come in from your pupdates, your agents, and projects you kick off. All quiet for now 🌱</div>
+          <div className="empty-sub">Tasks come in from your {NOUNS.updates}, your agents, and projects you start.</div>
         </div>
       ) : (
         <>
@@ -328,10 +329,10 @@ export default function Tasks() {
                   <button className="btn btn-sm btn-action" onClick={async (e) => {
                     e.stopPropagation();
                     setPlanning(project.id);
-                    showToast("Maiko is creating a plan...", "normal");
+                    showToast("Creating a plan…", "normal");
                     try {
                       const result = await api.generatePlan(project.id);
-                      showToast("Plan generated!", "normal");
+                      showToast("Plan generated", "normal");
                       fetchData();
                     } catch (err) {
                       showToast(err.message || "Couldn't generate plan", "high");
@@ -343,7 +344,7 @@ export default function Tasks() {
                   <button className="btn btn-sm btn-action" onClick={async (e) => {
                     e.stopPropagation();
                     setGenerating(project.id);
-                    showToast("Maiko is generating tasks...", "normal");
+                    showToast("Generating tasks…", "normal");
                     try {
                       const result = await api.generateTasks(project.id);
                       setGeneratedTasks(result);
@@ -441,8 +442,8 @@ export default function Tasks() {
             </div>
             <div className="modal-body">
               <p className="plan-editor-intro">
-                Maiko drafted this plan. Tweak titles, deps, or agents inline. If
-                the whole shape is off, ask Maiko to revise it (input at the
+                {HOST_NAME} drafted this plan. Edit titles, deps, or agents inline. If
+                the whole shape is off, ask {HOST_NAME} to revise it (input at the
                 bottom). When you're happy, Approve creates the tasks and routes
                 them.
               </p>
@@ -615,7 +616,7 @@ export default function Tasks() {
             </div>
             <div className="generated-tasks-revise">
               <div className="plan-revise-label">
-                <Sparkles size={11} /> Ask Maiko to revise
+                <Sparkles size={11} /> Ask {HOST_NAME} to revise
               </div>
               <div className="plan-revise-row">
                 <input
@@ -636,7 +637,7 @@ export default function Tasks() {
                   id="plan-revise-btn"
                   className="btn btn-primary"
                   disabled={revising || !reviseFeedback.trim()}
-                  title="Send your edits and feedback back to Maiko for another pass"
+                  title={`Send your edits and feedback back to ${HOST_NAME} for another pass`}
                   onClick={async () => {
                     setRevising(true);
                     try {
@@ -723,7 +724,7 @@ export default function Tasks() {
                 delete payload.metadata.repo;
               }
               await api.updateTask(editingTask.id, payload);
-              showToast("Saved 🌱", "normal");
+              showToast("Saved", "normal");
               setEditingTask(null);
               fetchData();
             }}>

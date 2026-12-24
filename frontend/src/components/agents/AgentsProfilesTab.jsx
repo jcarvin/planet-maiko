@@ -279,8 +279,8 @@ export default function AgentsProfilesTab({
         </div>
         <div className="empty-state">
           <Target size={36} className="empty-icon" />
-          <div className="empty-title">The pack is quiet</div>
-          <div className="empty-sub">Agents live here. Each specializes in a repo or a kind of work. Welcome the first one and they'll get to know your code.</div>
+          <div className="empty-title">No agents yet</div>
+          <div className="empty-sub">Agents live here. Each specializes in a repo or a kind of work. Create one to get started.</div>
           <button className="btn btn-primary" onClick={onCreateAgent} style={{ marginTop: 12 }}>
             <Plus size={12} /> Welcome an agent
           </button>

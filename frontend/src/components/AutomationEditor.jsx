@@ -19,6 +19,7 @@ import {
   ACTION_SCHEMAS,
   actionSpecsToSchemaMap,
 } from "./automationSchemas";
+import { NOUNS } from "../copy";
 
 
 /**
@@ -302,7 +303,7 @@ export default function AutomationEditor({ mode = "edit", automation, onClose, o
             )}
             {scope === "pupdate" && (
               <div className="automation-editor-hint">
-                Per-pupdate triggers take a single matcher — actions below operate on the matched pupdate.
+                Per-{NOUNS.update} triggers take a single matcher. Actions below operate on the matched {NOUNS.update}.
               </div>
             )}
           </div>
@@ -358,7 +359,7 @@ export default function AutomationEditor({ mode = "edit", automation, onClose, o
               />
               {scope === "pupdate" && (
                 <small style={{ color: "var(--text-muted)" }}>
-                  Per-pupdate automations don't use a cooldown (each pupdate is a fresh trigger).
+                  Per-{NOUNS.update} automations don't use a cooldown (each {NOUNS.update} is a fresh trigger).
                 </small>
               )}
             </div>

@@ -10,6 +10,8 @@
  * field names.
  */
 
+import { APP_NAME, NOUNS, cap } from "../copy";
+
 const PUPDATE_TYPE_OPTIONS = [
   "pr_review_requested", "pr_changes_requested", "pr_approved", "pr_merged",
   "pr_ci_passed", "pr_ci_failed", "pr_review_commented",
@@ -55,23 +57,23 @@ const CONDITION_SCHEMAS = {
     ],
   },
   pupdate_chain: {
-    label: "A chain of pupdate types lands together",
+    label: `A chain of ${NOUNS.update} types arrives together`,
     group: "Events",
     scopes: ["cycle"],
-    help: "Fires when all the listed pupdate types appear within the time window, grouped by the same key (usually repo).",
+    help: `Fires when all the listed ${NOUNS.update} types appear within the time window, grouped by the same key (usually repo).`,
     fields: [
-      { name: "types", type: "list", label: "Pupdate types (all required)", placeholder: "pr_ci_failed, error_spike", help: "comma-separated" },
+      { name: "types", type: "list", label: `${cap(NOUNS.update)} types (all required)`, placeholder: "pr_ci_failed, error_spike", help: "comma-separated" },
       { name: "within_minutes", type: "number", label: "Window (minutes)", default: 30, min: 1 },
       { name: "group_by", type: "select", label: "Group by", default: "repo", options: ["repo", "tag"], advanced: true },
     ],
   },
   pupdate_match: {
-    label: "A pupdate of a specific type comes in",
+    label: `An ${NOUNS.update} of a specific type comes in`,
     group: "Events",
     scopes: ["cycle", "pupdate"],
-    help: "Picks up individual incoming pupdates. Type is the most common filter; the other fields narrow further when you need it.",
+    help: `Picks up individual incoming ${NOUNS.updates}. Type is the most common filter; the other fields narrow it further.`,
     fields: [
-      { name: "type", type: "select", label: "Type", options: PUPDATE_TYPE_OPTIONS, help: "the pupdate's type field" },
+      { name: "type", type: "select", label: "Type", options: PUPDATE_TYPE_OPTIONS, help: `the ${NOUNS.update}'s type field` },
       { name: "title_contains", type: "string", label: "Title contains", placeholder: "substring, case-insensitive", help: "optional extra filter on the title" },
       // Everything below is rare — collapsed under Advanced.
       { name: "source", type: "string", label: "Source", placeholder: "github, linear, calendar…", advanced: true, datalist: "sources", help: "poller name (auto-suggested from your configured pollers)" },
@@ -86,10 +88,10 @@ const CONDITION_SCHEMAS = {
 
 const ACTION_SCHEMAS = {
   run_agent_job: {
-    label: "Run an agent job (pack-owned)",
+    label: `Run an agent job (${NOUNS.crew.toLowerCase()}-owned)`,
     group: "Do work",
     scopes: ["cycle"],
-    help: "Spawn an agent to do a one-shot task — cartograph a repo, investigate an incident, run a scheduled skill. Pack-owned: lands on the Pack page, not the Tasks list.",
+    help: `Spawn an agent to do a one-shot task: map a repo, investigate an incident, run a scheduled skill. Shows up on the ${NOUNS.crew} page, not the Tasks list.`,
     fields: [
       { name: "kind", type: "select", label: "Kind", default: "cartograph", optionsKey: "agent_job_kinds" },
       { name: "ask_first", type: "bool", label: "Ask me before running", help: "when on, the job waits for your approval; off runs it directly." },
@@ -106,7 +108,7 @@ const ACTION_SCHEMAS = {
     scopes: ["cycle", "pupdate"],
     help: "Drops a notification on the Home page. Use when you just want to be told something happened, no task or agent spawn. Dismissable.",
     fields: [
-      { name: "title", type: "string", label: "Title", placeholder: "e.g. 'CI has been red for 30 min' or '{pupdate_title}'", help: "Defaults to the triggering pupdate's title. Supports tokens like {pupdate_title}, {repo}." },
+      { name: "title", type: "string", label: "Title", placeholder: "e.g. 'CI has been red for 30 min' or '{pupdate_title}'", help: `Defaults to the triggering ${NOUNS.update}'s title. Supports tokens like {pupdate_title}, {repo}.` },
       { name: "body", type: "textarea", label: "Body", rows: 2, help: "Optional extra detail. Markdown. Supports {pupdate_body}, {pupdate_url}, {repo}." },
       { name: "priority", type: "select", label: "Priority", default: "normal", options: PRIORITY_OPTIONS, advanced: true },
       { name: "url", type: "string", label: "Click-through URL", placeholder: "https:// or {pupdate_url}", advanced: true },
@@ -116,7 +118,7 @@ const ACTION_SCHEMAS = {
     label: "Create a task (user-owed)",
     group: "Do work",
     scopes: ["cycle"],
-    help: "Create a task you own — a todo or coding task that lives on the Tasks page. Use this when the work surfaces to you, not the pack.",
+    help: "Create a task you own — a todo or coding task that lives on the Tasks page. Use this when the work is for you, not an agent.",
     fields: [
       { name: "title", type: "string", label: "Title" },
       { name: "type", type: "select", label: "Task type", default: "todo", options: TASK_TYPE_OPTIONS },
@@ -129,16 +131,16 @@ const ACTION_SCHEMAS = {
   },
   dismiss_pupdate: {
     label: "Dismiss it (archive)",
-    group: "Handle the pupdate",
+    group: `Handle the ${NOUNS.update}`,
     scopes: ["pupdate"],
-    help: "Archives the pupdate. Pure noise-reduction.",
+    help: `Archives the ${NOUNS.update}. Pure noise reduction.`,
     fields: [],
   },
   create_task_from_pupdate: {
     label: "Create a task from it (user-owed)",
-    group: "Handle the pupdate",
+    group: `Handle the ${NOUNS.update}`,
     scopes: ["pupdate"],
-    help: "Uses the pupdate's title/priority as the task seed. Lands on the Tasks page as work you own.",
+    help: `Uses the ${NOUNS.update}'s title/priority as the task seed. Lands on the Tasks page as work you own.`,
     fields: [
       { name: "task_type", type: "select", label: "Task type", default: "todo", options: TASK_TYPE_OPTIONS },
       { name: "ask_first", type: "bool", label: "Ask me before creating", help: "When on, the automation drops a memo asking you to approve; the task is only minted after you click Approve. Off creates the task directly." },
@@ -146,10 +148,10 @@ const ACTION_SCHEMAS = {
     ],
   },
   spawn_agent_job_from_pupdate: {
-    label: "Spawn an agent job from it (pack-owned)",
-    group: "Handle the pupdate",
+    label: `Spawn an agent job from it (${NOUNS.crew.toLowerCase()}-owned)`,
+    group: `Handle the ${NOUNS.update}`,
     scopes: ["pupdate"],
-    help: "Pack handles this pupdate — e.g. incident → investigate. Job uses the pupdate's repo and title as context.",
+    help: `An agent handles this ${NOUNS.update}, e.g. incident → investigate. The job uses the ${NOUNS.update}'s repo and title as context.`,
     fields: [
       { name: "kind", type: "select", label: "Job kind", default: "investigation", optionsKey: "agent_job_kinds" },
       { name: "ask_first", type: "bool", label: "Ask me before running" },
@@ -161,16 +163,16 @@ const ACTION_SCHEMAS = {
   },
   complete_linked_task: {
     label: "Close the linked task (PR merged / approved)",
-    group: "Handle the pupdate",
+    group: `Handle the ${NOUNS.update}`,
     scopes: ["pupdate"],
-    help: "Closes tasks whose url matches the pupdate's url. Cleans up worktrees for Maiko-owned coding tasks.",
+    help: `Closes tasks whose url matches the ${NOUNS.update}'s url. Cleans up worktrees for ${APP_NAME}-owned coding tasks.`,
     fields: [],
   },
   skip: {
     label: "Skip it (acknowledge, no action)",
-    group: "Handle the pupdate",
+    group: `Handle the ${NOUNS.update}`,
     scopes: ["pupdate"],
-    help: "Marks the pupdate processed without dispatching anything. Useful for 'ignore this pattern' without deleting the automation.",
+    help: `Marks the ${NOUNS.update} processed without dispatching anything. Useful for 'ignore this pattern' without deleting the automation.`,
     fields: [],
   },
 };

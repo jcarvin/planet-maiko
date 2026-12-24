@@ -7,6 +7,7 @@ import CardAvatar from "./CardAvatar";
 import ModalPortal from "./ModalPortal";
 import { useAgentTypes, roleMeta } from "../hooks/useAgentTypes";
 import "./AssignAgentModal.css";
+import { APP_NAME, NOUNS } from "../copy";
 
 // Task type → expected agent role. Drives the default filter.
 const TYPE_TO_ROLE = {
@@ -80,7 +81,7 @@ export default function AssignAgentModal({ task, onClose, onAssigned }) {
   const handleCreateNew = async () => {
     try {
       const profile = await api.createProfile({ role: expectedRole, scope_repo: repo || null });
-      showToast(`${profile.display_name} just arrived!`, "normal");
+      showToast(`${profile.display_name} created`, "normal");
       setProfiles((prev) => [profile, ...prev]);
       setSelectedId(profile.id);
     } catch (err) {
@@ -313,7 +314,7 @@ export default function AssignAgentModal({ task, onClose, onAssigned }) {
                     </label>
                   </div>
                   <div style={{ marginTop: 12, padding: "8px 10px", background: "var(--pink-soft)", borderRadius: "var(--radius-xs)", fontSize: 11, color: "var(--text-dim)" }}>
-                    Maiko prepares an isolated worktree, launches the agent in the background, and drops a pupdate when it's ready for review.
+                    {APP_NAME} prepares an isolated worktree, starts the agent in the background, and posts an {NOUNS.update} when it's ready for review.
                   </div>
 
                   <div className="assign-section-label" style={{ marginTop: 16 }}>Additional Instructions (optional)</div>
@@ -333,7 +334,7 @@ export default function AssignAgentModal({ task, onClose, onAssigned }) {
 
               {!isCoding && !isReassign && (
                 <div style={{ marginTop: 16, padding: "10px 12px", background: "var(--pink-soft)", borderRadius: "var(--radius-xs)", fontSize: 12, color: "var(--text-dim)" }}>
-                  {roleMeta(expectedRole, agentTypes).label} runs autonomously — Maiko prepares a worktree and starts it in the background. You'll see the result in your inbox.
+                  {roleMeta(expectedRole, agentTypes).label} runs on its own. {APP_NAME} prepares a worktree and starts it in the background. You'll see the result in your inbox.
                 </div>
               )}
 
