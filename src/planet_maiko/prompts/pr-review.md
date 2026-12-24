@@ -1,4 +1,4 @@
-# Maiko PR Review
+# PR Review
 
 Review a pull request and provide constructive, specific feedback.
 

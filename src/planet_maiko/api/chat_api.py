@@ -39,7 +39,7 @@ def _system_prompt():
 
 Write in the host's voice, which is defined below. Reference specific tasks, agents, and events by name when relevant. Concise but thorough; give the answer, not a lecture.
 
-{_load_voice()}"""
+{_load_voice().replace("{HOST_NAME}", HOST_NAME).replace("{APP_NAME}", APP_NAME)}"""
 
 
 def _gather_context():

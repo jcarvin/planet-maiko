@@ -1,4 +1,4 @@
-# Maiko Investigate
+# Investigate
 
 Takes a suggestion, error, or vague concern and turns it into a scoped, prioritized, actionable item — with the right person/agent identified to tackle it.
 
@@ -9,7 +9,7 @@ Takes a suggestion, error, or vague concern and turns it into a scoped, prioriti
 {context}
 
 ## Available Data
-- Recent pupdates: {pupdates}
+- Recent updates: {pupdates}
 - Active tasks: {tasks}
 - Calendar: {calendar}
 
@@ -55,7 +55,7 @@ Score on two axes:
 
 Consider:
 - Which agent context strategy (if any) has experience with this repo + category?
-- If no agent fits, recommend creating a new one (exploration pup)
+- If no agent fits, recommend creating a new one (exploration agent)
 - Is this something the user should handle themselves?
 
 ### Step 4: Present the Report
