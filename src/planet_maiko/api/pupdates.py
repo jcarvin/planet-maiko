@@ -47,18 +47,15 @@ def get_pupdate(pupdate_id):
     return jsonify(pupdate.to_dict())
 
 
-@pupdates_bp.route("/pupdates", methods=["POST"])
-def create_pupdate():
-    """Create a new pupdate."""
-    data = request.get_json()
-    # Validate input lengths
-    if len(data.get("title", "")) > 500:
-        from flask import abort
-        abort(400, "Title too long (max 500 chars)")
-    if len(data.get("body", "") or "") > 10000:
-        from flask import abort
-        abort(400, "Body too long (max 10000 chars)")
+def create_pupdate_record(data, commit=True):
+    """Insert one pupdate from an ingest-shaped dict and fire the
+    on_pupdate_created hook. Shared by POST /api/pupdates and the Claude
+    bridge's ingest (plugins/bridge.py) so both land rows the same way.
 
+    `data` uses the HTTP body shape: id, source, type, title required;
+    source_id, priority, body, url, actionable, action_hint, tags,
+    metadata, expires_at optional. Length validation is the caller's job.
+    """
     pupdate = Pupdate(
         id=data["id"],
         source=data["source"],
@@ -77,11 +74,29 @@ def create_pupdate():
         pupdate.expires_at = datetime.fromisoformat(data["expires_at"])
 
     db.session.add(pupdate)
-    db.session.commit()
+    if commit:
+        db.session.commit()
+    else:
+        db.session.flush()
 
     from planet_maiko.plugins.loader import fire_hook
     fire_hook("on_pupdate_created", pupdate)
+    return pupdate
 
+
+@pupdates_bp.route("/pupdates", methods=["POST"])
+def create_pupdate():
+    """Create a new pupdate."""
+    data = request.get_json()
+    # Validate input lengths
+    if len(data.get("title", "")) > 500:
+        from flask import abort
+        abort(400, "Title too long (max 500 chars)")
+    if len(data.get("body", "") or "") > 10000:
+        from flask import abort
+        abort(400, "Body too long (max 10000 chars)")
+
+    pupdate = create_pupdate_record(data)
     return jsonify(pupdate.to_dict()), 201
 
 
@@ -107,31 +122,61 @@ def create_proposal():
     }
     The draft is exactly the shape approve_proposal() will use to create a Task.
     """
-    import uuid as _uuid
     data = request.get_json(silent=True) or {}
 
     if not data.get("title") or not data.get("draft"):
         return jsonify({"error": "title and draft are required"}), 400
 
-    pupdate_id = data.get("id") or f"proposal-{_uuid.uuid4().hex[:10]}"
+    pupdate = create_proposal_record(
+        title=data["title"],
+        draft=data["draft"],
+        reasoning=data.get("reasoning"),
+        priority=data.get("priority", "normal"),
+        from_agent_id=data.get("from_agent_id"),
+        pupdate_id=data.get("id"),
+    )
+    return jsonify(pupdate.to_dict()), 201
+
+
+def create_proposal_record(*, title, draft, reasoning=None, priority="normal",
+                           from_agent_id=None, pupdate_id=None, source="maiko",
+                           source_id=None, url=None, extra=None, commit=True):
+    """Insert an agent_proposal pupdate. Shared by POST /api/proposals and
+    the Claude bridge's ingest so a bridge proposal is approved through
+    the exact same /proposals/<id>/approve flow.
+
+    `extra` is merged into the pupdate's metadata alongside
+    from_agent_id + draft (bridges use it to record provenance).
+    """
+    import uuid as _uuid
+
+    pupdate_id = pupdate_id or f"proposal-{_uuid.uuid4().hex[:10]}"
+    metadata = {
+        "from_agent_id": from_agent_id,
+        "draft": draft,
+    }
+    if extra:
+        metadata.update(extra)
     pupdate = Pupdate(
         id=pupdate_id,
-        source="maiko",
+        source=source,
+        source_id=source_id,
         type="agent_proposal",
-        priority=data.get("priority", "normal"),
-        title=data["title"],
-        body=data.get("reasoning") or "",
+        priority=priority or "normal",
+        title=title,
+        body=reasoning or "",
+        url=url,
         actionable=True,
         action_hint="Approve / edit / dismiss",
         tags=["proposal", "from_maiko"],
-        extra={
-            "from_agent_id": data.get("from_agent_id"),
-            "draft": data["draft"],
-        },
+        extra=metadata,
     )
     db.session.add(pupdate)
-    db.session.commit()
-    return jsonify(pupdate.to_dict()), 201
+    if commit:
+        db.session.commit()
+    else:
+        db.session.flush()
+    return pupdate
 
 
 @pupdates_bp.route("/proposals/<pupdate_id>/approve", methods=["POST"])

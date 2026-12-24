@@ -199,6 +199,18 @@ DEFAULT_CONFIG = {
         "models_by_repo": {},
     },
     "setup_complete": False,
+    # Claude bridge (plugins/bridge.py): runs headless `claude -p` against
+    # read-only MCP tools to pull data from MCP-only sources (Slack, ...).
+    # Each bridge has its own section (enabled, interval_minutes,
+    # lookback_hours, allowed_tools); these are the shared runner settings.
+    # known_tools: optional list of exact MCP tool names, used to expand
+    # glob patterns in a bridge's allowed_tools without a discovery call.
+    "bridge": {
+        "claude_bin": "claude",
+        "model": "haiku",
+        "timeout_seconds": 300,
+        "known_tools": [],
+    },
 }
 
 

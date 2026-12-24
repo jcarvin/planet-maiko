@@ -526,4 +526,9 @@ export const api = {
   // Agent assignment
   assignAgent: (data) =>
     request("/agents/assign", { method: "POST", body: JSON.stringify(data) }),
+
+  // Claude bridges (Settings → Sources)
+  getBridges: () => request("/bridges"),
+  runBridge: (name) =>
+    request(`/bridges/${encodeURIComponent(name)}/run`, { method: "POST" }),
 };
