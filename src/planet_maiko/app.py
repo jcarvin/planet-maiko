@@ -381,6 +381,20 @@ def _retro_incubate_thin_pending():
         logger.warning(f"[startup] Retro-incubate pass skipped: {e}")
 
 
+def _backfill_tracker_links():
+    """One-shot: copy legacy linear_* task links into the generic
+    task.extra["tracker"] dict. Idempotent — linked rows are skipped,
+    so later boots are a no-op. Legacy keys are left in place."""
+    try:
+        from planet_maiko.plugins.trackers import backfill_task_links
+        n = backfill_task_links()
+        if n:
+            logger.info(f"[startup] Backfilled tracker link on {n} task(s)")
+    except Exception as e:
+        db.session.rollback()
+        logger.warning(f"[startup] Tracker link backfill skipped: {e}")
+
+
 def create_app(start_scheduler=False):
     app = Flask(__name__)
 
@@ -515,6 +529,7 @@ def create_app(start_scheduler=False):
         _drop_diff_comment_task_fk()
         _rename_diff_comment_task_to_job()
         _retro_incubate_thin_pending()
+        _backfill_tracker_links()
 
         # Seed default skills on first run
         from planet_maiko.agents.skills import seed_defaults

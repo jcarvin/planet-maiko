@@ -105,6 +105,18 @@ def test_integration(integration):
     return jsonify(payload), status
 
 
+@config_bp.route("/tracker", methods=["GET"])
+def tracker_info():
+    """Active issue tracker for the UI: {active, display_name}.
+    active is "none" when no tracker is configured."""
+    from planet_maiko.plugins.trackers import active_tracker_kind, get_tracker
+    kind = active_tracker_kind()
+    tracker = get_tracker(kind) if kind != "none" else None
+    if tracker is None:
+        return jsonify({"active": "none", "display_name": None})
+    return jsonify({"active": tracker.name, "display_name": tracker.display_name})
+
+
 @config_bp.route("/config/linear/teams", methods=["GET"])
 def linear_teams():
     """List the user's Linear teams so the Settings UI can offer a picker."""

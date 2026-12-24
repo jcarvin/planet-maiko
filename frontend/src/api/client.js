@@ -526,4 +526,10 @@ export const api = {
   // Agent assignment
   assignAgent: (data) =>
     request("/agents/assign", { method: "POST", body: JSON.stringify(data) }),
+
+  // Issue tracker (active tracker: linear | jira | none)
+  getTracker: () => request("/tracker"),
+  sendTaskToTracker: (id, overrides = {}) =>
+    request(`/tasks/${id}/tracker`, { method: "POST", body: JSON.stringify(overrides) }),
+  importTracker: () => request("/tasks/import-tracker", { method: "POST" }),
 };

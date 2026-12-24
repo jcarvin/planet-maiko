@@ -10,7 +10,8 @@ import { showToast } from "./Toast";
 import { formatDate } from "../utils/dates";
 import { renderMarkdown } from "../utils/markdown";
 import { formatRepo, useDefaultOrg } from "../utils/repo";
-import LinearCreateModal from "./LinearCreateModal";
+import TrackerCreateModal from "./TrackerCreateModal";
+import { useTracker } from "../utils/tracker";
 import ModalPortal from "./ModalPortal";
 
 const STATUS_COLORS = {
@@ -77,11 +78,17 @@ export default function TaskCard({
     onRefresh();
   };
 
-  const linearIdentifier = t.metadata?.linear_identifier || t.metadata?.identifier;
-  const linearUrl = t.metadata?.linear_url || (t.url?.includes("linear.app") ? t.url : null);
+  // Generic tracker link (metadata.tracker), falling back to the
+  // legacy linear_* keys on older rows.
+  const tracker = useTracker();
+  const trackerLink = t.metadata?.tracker;
+  const trackerName = tracker.display_name || "Linear";
+  const linkName = trackerLink?.kind === "linear" || !trackerLink ? "Linear" : trackerName;
+  const issueKey = trackerLink?.key || t.metadata?.linear_identifier || t.metadata?.identifier;
+  const issueUrl = trackerLink?.url || t.metadata?.linear_url || (t.url?.includes("linear.app") ? t.url : null);
   const linearCycleNumber = t.metadata?.linear_cycle_number;
   const linearCycleName = t.metadata?.linear_cycle_name;
-  const [showLinearModal, setShowLinearModal] = useState(false);
+  const [showTrackerModal, setShowTrackerModal] = useState(false);
 
   // One-shot agent work (review / investigation / cartograph) runs
   // autonomously after assignment — no manual launch needed. Shows a
@@ -96,10 +103,10 @@ export default function TaskCard({
   const agentName = agentNames?.[t.assigned_agent_id] || t.assigned_agent_id?.replace(/^agent-/, "");
   const [showArtifact, setShowArtifact] = useState(false);
 
-  // Opens the Send-to-Linear modal so the user can set cycle / labels /
-  // state / etc. The modal owns the actual /tasks/<id>/linear call.
-  const handleSendToLinear = () => {
-    setShowLinearModal(true);
+  // Opens the Send-to-tracker modal so the user can set cycle / labels /
+  // state / etc. The modal owns the actual /tasks/<id>/tracker call.
+  const handleSendToTracker = () => {
+    setShowTrackerModal(true);
   };
 
   const handleEditClick = () => {
@@ -300,28 +307,28 @@ export default function TaskCard({
                   <Eye size={10} /> Review PR
                 </a>
               )}
-              {linearIdentifier ? (
-                linearUrl ? (
+              {issueKey ? (
+                issueUrl ? (
                   <a
-                    href={linearUrl}
+                    href={issueUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-sm btn-action"
                     onClick={(e) => e.stopPropagation()}
-                    title="Open in Linear"
+                    title={`Open in ${linkName}`}
                   >
-                    <ExternalLink size={10} /> {linearIdentifier}
+                    <ExternalLink size={10} /> {issueKey}
                   </a>
                 ) : (
-                  <span className="tag">{linearIdentifier}</span>
+                  <span className="tag">{issueKey}</span>
                 )
-              ) : (
+              ) : tracker.active !== "none" && (
                 <button
                   className="btn btn-sm btn-action"
-                  onClick={handleSendToLinear}
-                  title="Create a Linear issue from this task"
+                  onClick={handleSendToTracker}
+                  title={`Create a ${trackerName} issue from this task`}
                 >
-                  <Send size={10} /> Send to Linear
+                  <Send size={10} /> Send to {trackerName}
                 </button>
               )}
               {linearCycleNumber != null && (
@@ -436,10 +443,11 @@ export default function TaskCard({
       <div className="card-right" onClick={(e) => e.stopPropagation()}>
         <ChevronRight size={14} className={`card-chevron ${isExpanded ? "open" : ""}`} />
       </div>
-      {showLinearModal && (
-        <LinearCreateModal
+      {showTrackerModal && (
+        <TrackerCreateModal
           task={t}
-          onClose={() => setShowLinearModal(false)}
+          tracker={tracker}
+          onClose={() => setShowTrackerModal(false)}
           onCreated={() => onRefresh?.()}
         />
       )}
