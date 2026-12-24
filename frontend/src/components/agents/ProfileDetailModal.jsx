@@ -31,6 +31,7 @@ export default function ProfileDetailModal({
   const ageDays = (() => {
     if (!profile.created_at) return null;
     const created = new Date(profile.created_at);
+    // eslint-disable-next-line react-hooks/purity -- age in days only needs to be roughly current
     const ms = Date.now() - created.getTime();
     if (Number.isNaN(ms) || ms < 0) return null;
     return Math.floor(ms / (24 * 3600 * 1000));

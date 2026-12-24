@@ -70,6 +70,7 @@ export default function AssignAgentModal({ task, onClose, onAssigned }) {
 
   // When the user switches between agents, drop any specialty picked
   // for the previous agent — the new agent may not have it attached.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional reset when the selected agent changes
   useEffect(() => { setSpecialtyId(""); }, [selectedId]);
 
   const selectedProfile = profiles.find((p) => p.id === selectedId) || null;
@@ -83,7 +84,7 @@ export default function AssignAgentModal({ task, onClose, onAssigned }) {
       showToast(`${profile.display_name} just arrived!`, "normal");
       setProfiles((prev) => [profile, ...prev]);
       setSelectedId(profile.id);
-    } catch (err) {
+    } catch {
       showToast("Couldn't create agent", "high");
     }
   };

@@ -201,6 +201,7 @@ export default function MemosPane() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch on mount
     fetchQueue(true); // initial: prime the "seen" set without toasting backlog
     api.getProfiles().then(setProfiles).catch(() => {});
     const id = setInterval(() => fetchQueue(false), POLL_MS);

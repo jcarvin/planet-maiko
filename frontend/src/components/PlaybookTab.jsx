@@ -50,6 +50,7 @@ export default function PlaybookTab({ onCountsChange }) {
     setLoading(false);
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- fetch once on mount
   useEffect(() => { fetchAll(); }, []);
   useEffect(() => {
     // Profile lookup so "from agent-coding-planet-maiko-abc123" can

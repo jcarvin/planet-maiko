@@ -9,7 +9,6 @@ import {
   ConditionRow,
   ActionRow,
   DynamicFields,
-  defaultConfigFor,
 } from "./automationFields";
 import {
   PUPDATE_TYPE_OPTIONS,
@@ -172,6 +171,7 @@ export default function AutomationEditor({ mode = "edit", automation, onClose, o
       }
       return a;
     }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- run only when scope flips; actionSchemas is static per render
   }, [scope]);
 
   const isValid = () => {

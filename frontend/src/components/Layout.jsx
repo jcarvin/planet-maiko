@@ -71,7 +71,7 @@ function usePupdateWatcher() {
             showToast(p.title, p.priority);
           }
         }
-      } catch (err) { /* ignore */ }
+      } catch { /* ignore */ }
     };
 
     check();
@@ -84,6 +84,7 @@ const IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000; // 2 hours
 const IDLE_CHECK_MS = 60 * 1000; // check every minute
 
 function useIdleDetection() {
+  // eslint-disable-next-line react-hooks/purity -- initial value only; read once on mount
   const lastActivity = useRef(Date.now());
   const [showIdlePrompt, setShowIdlePrompt] = useState(false);
   const prompted = useRef(false);

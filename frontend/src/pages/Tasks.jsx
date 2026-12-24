@@ -330,7 +330,7 @@ export default function Tasks() {
                     setPlanning(project.id);
                     showToast("Maiko is creating a plan...", "normal");
                     try {
-                      const result = await api.generatePlan(project.id);
+                      await api.generatePlan(project.id);
                       showToast("Plan generated!", "normal");
                       fetchData();
                     } catch (err) {
@@ -360,7 +360,7 @@ export default function Tasks() {
                       e.stopPropagation();
                       setGeneratedTasks({ project_id: project.id, tasks: project.metadata?.generated_tasks });
                     }}>
-                      <Sparkles size={10} /> Review ({(project.metadata?.generated_tasks).length} ideas)
+                      <Sparkles size={10} /> Review ({project.metadata?.generated_tasks?.length} ideas)
                     </button>
                   )}
                   {project.source_url && (

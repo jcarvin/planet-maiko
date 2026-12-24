@@ -104,7 +104,7 @@ export default function SetupWizard({ onComplete }) {
         setLocationResolved(`${r.name}, ${r.admin1 || ""}`);
         setLatLon({ lat: r.latitude, lon: r.longitude });
       }
-    } catch (e) {
+    } catch {
       // Best effort — geocoding is optional
     }
   };
@@ -367,6 +367,7 @@ function CsvField({ value, onCommit, placeholder }) {
   const [text, setText] = useState(csv);
   const [focused, setFocused] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync draft text from props when not editing
     if (!focused) setText(csv);
   }, [csv, focused]);
   return (

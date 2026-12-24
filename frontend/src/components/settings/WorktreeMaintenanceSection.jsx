@@ -57,7 +57,7 @@ export default function WorktreeMaintenanceSection({ config, setConfig }) {
     setLoadingStats(true);
     try {
       setStats(await api.getWorktreeStats());
-    } catch (e) {
+    } catch {
       // Best-effort — leave stats null if the call fails.
     } finally {
       setLoadingStats(false);

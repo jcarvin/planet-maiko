@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import "./Toast.css";
 
 let _addToast = null;
 
+// eslint-disable-next-line react-refresh/only-export-components -- shared toast API lives with its container
 export function showToast(message, priority = "normal") {
   if (_addToast) _addToast({ message, priority, id: Date.now() });
 }
@@ -10,6 +11,7 @@ export function showToast(message, priority = "normal") {
 export default function ToastContainer() {
   const [toasts, setToasts] = useState([]);
 
+  // eslint-disable-next-line react-hooks/globals -- module-level hook-up for showToast()
   _addToast = useCallback((toast) => {
     setToasts((prev) => [...prev.slice(-2), toast]); // max 3
     setTimeout(() => {

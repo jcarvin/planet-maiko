@@ -41,6 +41,7 @@ export default function AgentsInsightsTab() {
     }
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch once on mount
   useEffect(() => { fetchAll(); }, []);
 
   useEffect(() => {
