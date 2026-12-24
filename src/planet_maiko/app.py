@@ -440,6 +440,7 @@ def create_app(start_scheduler=False):
     from planet_maiko.api.memos_api import memos_bp
     from planet_maiko.api.rules_api import rules_bp
     from planet_maiko.api.workflows_api import workflows_bp
+    from planet_maiko.api.bridges_api import bridges_bp
     app.register_blueprint(pupdates_bp, url_prefix="/api")
     app.register_blueprint(tasks_bp, url_prefix="/api")
     app.register_blueprint(projects_bp, url_prefix="/api")
@@ -470,6 +471,7 @@ def create_app(start_scheduler=False):
     app.register_blueprint(memos_bp, url_prefix="/api")
     app.register_blueprint(rules_bp, url_prefix="/api")
     app.register_blueprint(workflows_bp, url_prefix="/api")
+    app.register_blueprint(bridges_bp, url_prefix="/api")
 
     # Register kind-specific memo approve handlers (agent_proposal → task,
     # future: job_approval → AgentJob). Side-effect-only on import.
@@ -500,6 +502,7 @@ def create_app(start_scheduler=False):
         from planet_maiko.models.adapter_eval import AdapterEval  # noqa: F401
         from planet_maiko.models.workflow import Workflow  # noqa: F401
         from planet_maiko.models.workflow_run import WorkflowRun, NodeRun  # noqa: F401
+        from planet_maiko.models.bridge_run import BridgeRun  # noqa: F401
         # Fresh-DB shape: every model registered above gets its table
         # via SQLAlchemy.
         db.create_all()
