@@ -199,6 +199,12 @@ DEFAULT_CONFIG = {
         "models_by_repo": {},
     },
     "setup_complete": False,
+    # Which issue tracker tasks/projects talk to: "linear" | "jira" |
+    # "none". Back-compat: "none" + linear.enabled resolves to Linear
+    # (see plugins/trackers.py).
+    "tracker": {
+        "active": "none",
+    },
 }
 
 
