@@ -11,6 +11,7 @@ import SceneSection from "../components/settings/SceneSection";
 import PluginsSection from "../components/settings/PluginsSection";
 import UsageSection from "../components/settings/UsageSection";
 import WorktreeMaintenanceSection from "../components/settings/WorktreeMaintenanceSection";
+import SourcesSection from "../components/settings/SourcesSection";
 import { invalidateDefaultOrg } from "../utils/repo";
 import "./Settings.css";
 
@@ -225,6 +226,8 @@ export default function Settings() {
         pollerStatus={pollerStatus}
         onRunPoller={handleRunPoller}
       />
+
+      <SourcesSection onMessage={flash} />
 
       <UsageSection />
 
