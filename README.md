@@ -1,58 +1,42 @@
-# Planet Maiko
-> These alien dogs want to live in your computer, which is a strange thing for software to want to do. Would you let them in?
+# Grove (working name)
 
-![Profiles](docs/screenshots/profiles2.png)
-[Testimonials (real)](https://bkawa-bot.github.io/planet-maiko/testimonials.html)
+A personal fork of [Planet Maiko](https://github.com/bkawa-bot/planet-maiko): a local, single-user developer dashboard with agent orchestration.
 
-## What is Planet Maiko? 
-Planet Maiko is your developer home base on a strange little planet, where your pack of space dog agents live and work alongside you. It is not just an agent orchestration platform, but a world you build and call your own.
+This fork is being reworked for a Jira, Slack, Datadog, Fullstory, Google Calendar, GitHub and PagerDuty workflow, with a calm, natural look. A woodland theme is in progress. The product name ("Grove") and the host's name are placeholders, set in `frontend/src/copy.js` and `src/planet_maiko/copy.py`.
 
-![Home](docs/screenshots/home.png)
+## What it does
 
-Features:
-- **Pulls your whole stack into one place.** Data from across your tools in a centralized view.
-  - Current integrations: GitHub, Linear, PagerDuty, Calendar
-- **All the agent orchestration you need** but it is way cooler because the agents are space dogs:
-  - Runs coding agents in isolated git worktrees
-  - Custom agent builder
-  - n8n-esque visual typed agent workflow builder
-- **Memory that learns.** A local RAG system that builds guidelines from your past GitHub history, so agents stop repeating old mistakes.
-- **Model-agnostic.** Use whatever model you want *(slightly WIP / still testing)*.
-- **Your own world.** Theme designer, weather and seasons, agents with profiles and personalities.
-- **Custom plugin architecture**
-- **Completely local and free. No telemetry.**
-
-#### - If it doesn't do something you need it to do, please tell me!! (seriously I have no life)
-
-## In-app diff review, agent chat view (no terminal needed), cost-aware model routing, automations, local RAG embeddings, and more!
-![Diff](docs/screenshots/diff2.png)
-![insights](docs/screenshots/insights2.png)
-<img width="597" height="483" alt="Screenshot 2026-05-19 at 9 41 02 PM" src="https://github.com/user-attachments/assets/5463d146-b8ac-4c57-9af9-abf8591a1008" />
-
-### And it includes this weird guy
-![Biolumen](docs/screenshots/biolumen.png)
+- **One view of your work.** Pollers pull updates from your tools into a Home page with a short daily overview, your calendar, and what is waiting on you.
+- **Agent orchestration.** Runs coding, review and investigation agents in isolated git worktrees, with in-app diff review, chat with each agent, and a visual flow builder.
+- **Memory that learns.** A local RAG index builds review rules from your PR history so agents stop repeating old mistakes.
+- **Automations.** Small when/then rules for routine work.
+- **Local.** Runs on your machine. No telemetry.
 
 ## Install
-(You probably need python 3.10+ and Node.js 18+ or else it might implode)
+
+Needs Python 3.10+ and Node.js 18+.
+
 ```
-git clone https://github.com/bkawa-bot/planet-maiko.git && cd planet-maiko && python3 bootstrap.py
+git clone <this repo> && cd planet-maiko
+make install
 ```
 
-## Boot
+## Run
+
 ```
+source .venv/bin/activate
 maiko up
 ```
 
-**[Full feature list](docs/FEATURES.md)**
+`maiko up` starts the backend and the frontend and opens the browser. Config and data live outside the repo (see `docs/fork/WORK_MACHINE.md`).
 
-**Full guide** (mental model, architecture, plugin system, extending, CLI reference): see [`docs/GUIDE.md`](docs/GUIDE.md).
+## Docs
 
-## About
+- [Fork roadmap](docs/fork/ROADMAP.md): planned steps for this fork
+- [Guide](docs/GUIDE.md): mental model, architecture, plugins, CLI reference
+- [Feature list](docs/FEATURES.md)
+- [CLAUDE.md](CLAUDE.md): rules for agents working on this repo
 
-> *IMPORTANT UPDATE:* [The dogs are having a popularity contest and are threatening to start mining bitcoin on my computer if you don't vote](https://bkawa-bot.github.io/planet-maiko/popularity.html)
+## Credit
 
-Planet Maiko is named lovingly after my real dog Maiko.
-
-I made this as one person in my free time for fun, sorry if it is buggy or bad.
-
-Created by [Brigitte Kawaguchi](https://github.com/bkawa-bot)
+Planet Maiko was created by [Brigitte Kawaguchi](https://github.com/bkawa-bot) ([github.com/bkawa-bot/planet-maiko](https://github.com/bkawa-bot/planet-maiko)). This fork builds on her work. See [LICENSE](LICENSE).
