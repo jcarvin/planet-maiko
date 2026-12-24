@@ -2,10 +2,10 @@
 
 import os
 import pytest
-from planet_maiko.brain.awareness.conflicts import (
+from planet_maiko.brain.awareness.conflicts import detect_conflicts
+from planet_maiko.brain.awareness.conflicts._helpers import (
     UnionFind,
     _extract_methods_ast,
-    detect_conflicts,
 )
 
 

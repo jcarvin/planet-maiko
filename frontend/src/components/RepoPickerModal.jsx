@@ -27,6 +27,7 @@ export default function RepoPickerModal({ payload, onCancel, onConfirm }) {
   // they just need to confirm the right clone.
   useEffect(() => {
     if (!picked && choices.length > 0) setPicked(choices[0].local_path);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-run when the number of choices changes
   }, [choices.length, picked]);
 
   const handleConfirm = async () => {

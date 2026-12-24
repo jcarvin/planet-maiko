@@ -7,7 +7,6 @@ import {
   ChevronDown, ChevronRight, Plus, Shield, Download, Loader, Sparkles,
   CheckboxTree, BowenKnot,
 } from "@icons";
-import { relativeTime } from "../utils/dates";
 import InfoButton from "../components/InfoButton";
 import ConfirmModal from "../components/ConfirmModal";
 import ModalPortal from "../components/ModalPortal";
@@ -179,6 +178,7 @@ export default function BrainView() {
     tick();
     const interval = setInterval(tick, 1500);
     return () => { cancelled = true; clearInterval(interval); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- poll keyed on backfilling only; defaultOrg is stable
   }, [backfilling]);
 
   // Poll cluster status while a sweep is running. Fires the same

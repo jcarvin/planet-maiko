@@ -33,30 +33,30 @@ def _recent(hours=1):
 # prune_pupdates
 # ---------------------------------------------------------------------------
 
-def test_prune_pupdates_drops_old_read_processed_activity(app):
+def test_prune_pupdates_drops_old_processed_activity(app):
     with app.app_context():
-        # Old, read, processed, activity → should prune
+        # Old, processed, non-action type → should prune
         db.session.add(Pupdate(
             id="prune-me", source="test", type="info", title="old", priority="normal",
-            read=True, brain_processed=True, category="activity",
+            brain_processed=True, category="activity",
             timestamp=_old(days=2),
         ))
-        # Old but unread → keep
+        # Old but not yet brain-processed → keep
         db.session.add(Pupdate(
-            id="unread", source="test", type="info", title="unread", priority="normal",
-            read=False, brain_processed=True, category="activity",
+            id="unprocessed", source="test", type="info", title="unprocessed", priority="normal",
+            brain_processed=False, category="activity",
             timestamp=_old(days=2),
         ))
         # Recent → keep
         db.session.add(Pupdate(
             id="recent", source="test", type="info", title="recent", priority="normal",
-            read=True, brain_processed=True, category="activity",
+            brain_processed=True, category="activity",
             timestamp=_recent(hours=1),
         ))
-        # Actionable (category != activity) → keep
+        # Action type (ACTION_TYPES) → keep
         db.session.add(Pupdate(
             id="action", source="test", type="pr_review_requested", title="action",
-            priority="high", read=True, brain_processed=True, category="action",
+            priority="high", brain_processed=True, category="action",
             timestamp=_old(days=2),
         ))
         db.session.commit()
@@ -66,7 +66,7 @@ def test_prune_pupdates_drops_old_read_processed_activity(app):
     assert result["deleted"] == 1
     with app.app_context():
         remaining = {p.id for p in Pupdate.query.all()}
-        assert remaining == {"unread", "recent", "action"}
+        assert remaining == {"unprocessed", "recent", "action"}
 
 
 # ---------------------------------------------------------------------------

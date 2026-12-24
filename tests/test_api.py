@@ -175,9 +175,27 @@ def _make_task(client, task_id="task-diff-1", title="Fix the widget"):
     return resp.get_json()
 
 
-def test_diff_comment_create_and_list(client):
+def _make_job(app, job_id, task_id, worktree_path=None):
+    """Diff-review routes are keyed by AgentJob.id (since 7775e90)."""
+    from planet_maiko.database import db
+    from planet_maiko.models.agent_job import AgentJob
+
+    with app.app_context():
+        db.session.add(AgentJob(
+            id=job_id,
+            kind="task",
+            title="Fix the widget",
+            source_task_id=task_id,
+            worktree_path=worktree_path,
+        ))
+        db.session.commit()
+    return job_id
+
+
+def test_diff_comment_create_and_list(app, client):
     _make_task(client, "task-diff-list")
-    resp = client.post("/api/tasks/task-diff-list/comments", json={
+    _make_job(app, "job-diff-list", "task-diff-list")
+    resp = client.post("/api/jobs/job-diff-list/comments", json={
         "file_path": "src/widget.py",
         "line_number": 42,
         "side": "new",
@@ -189,16 +207,17 @@ def test_diff_comment_create_and_list(client):
     assert c["status"] == "draft"
     assert c["line_number"] == 42
 
-    listing = client.get("/api/tasks/task-diff-list/comments")
+    listing = client.get("/api/jobs/job-diff-list/comments")
     assert listing.status_code == 200
     body = listing.get_json()
     assert len(body) == 1
     assert body[0]["body"] == "Should this handle the None case?"
 
 
-def test_diff_comment_delete_only_drafts(client):
+def test_diff_comment_delete_only_drafts(app, client):
     _make_task(client, "task-diff-del")
-    created = client.post("/api/tasks/task-diff-del/comments", json={
+    _make_job(app, "job-diff-del", "task-diff-del")
+    created = client.post("/api/jobs/job-diff-del/comments", json={
         "file_path": "a.py", "line_number": 1, "body": "draft",
     }).get_json()
     # Submitted comments can't be deleted
@@ -207,16 +226,17 @@ def test_diff_comment_delete_only_drafts(client):
     assert resp.status_code == 400
 
     # New draft can be deleted
-    draft = client.post("/api/tasks/task-diff-del/comments", json={
+    draft = client.post("/api/jobs/job-diff-del/comments", json={
         "file_path": "b.py", "line_number": 2, "body": "draft",
     }).get_json()
     resp = client.delete(f"/api/comments/{draft['id']}")
     assert resp.status_code == 200
 
 
-def test_agent_authored_comment(client):
+def test_agent_authored_comment(app, client):
     _make_task(client, "task-diff-agent")
-    resp = client.post("/api/tasks/task-diff-agent/comments/agent", json={
+    _make_job(app, "job-diff-agent", "task-diff-agent")
+    resp = client.post("/api/jobs/job-diff-agent/comments/agent", json={
         "file_path": "src/thing.py",
         "line_number": 7,
         "body": "This branch is load-bearing — please double-check the ordering.",
@@ -227,8 +247,9 @@ def test_agent_authored_comment(client):
     assert c["status"] == "submitted"
 
 
-def test_request_changes_requires_drafts(client):
+def test_request_changes_requires_drafts(app, client, tmp_path):
     _make_task(client, "task-diff-req")
+    _make_job(app, "job-diff-req", "task-diff-req", worktree_path=str(tmp_path))
     # No drafts yet
-    resp = client.post("/api/tasks/task-diff-req/review/request-changes")
+    resp = client.post("/api/jobs/job-diff-req/review/request-changes")
     assert resp.status_code == 400

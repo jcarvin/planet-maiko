@@ -20,11 +20,10 @@ import CardAvatar from "../CardAvatar";
  * Props:
  *   agents     — Agent[] from /api/agents (prepared/ready)
  *   activity   — agent activity entries from /api/agents/activity
- *   conflicts  — conflict warning entries
  *   profiles   — for resolving display names
  *   onRefresh  — () => void; refetch agents/activity after actions
  */
-export default function AgentsActiveTab({ agents, activity, conflicts, profiles, onRefresh }) {
+export default function AgentsActiveTab({ agents, activity, profiles, onRefresh }) {
   const [triggeringCycle, setTriggeringCycle] = useState(false);
   const defaultOrg = useDefaultOrg();
 
@@ -176,7 +175,7 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
       try {
         await api.openTerminal(path, a.task_id, a.branch);
         showToast("On the way...", "normal");
-      } catch (err) {
+      } catch {
         showToast("Couldn't open the terminal", "high");
       }
     } else {
@@ -245,12 +244,12 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
       } else {
         showToast("Opened in terminal", "normal");
       }
-    } catch (err) {
+    } catch {
       if (a.working_path) {
         try {
           await api.openTerminal(a.working_path, a.task_id, a.branch);
           showToast("Attaching to session...", "normal");
-        } catch (e) {
+        } catch {
           showToast("Couldn't open the session", "high");
         }
       } else {

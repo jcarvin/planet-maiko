@@ -232,6 +232,7 @@ export default function PersistentPack() {
       {activity.length > 0 && (
         <span className="persistent-pack-divider" aria-hidden="true" />
       )}
+      {/* eslint-disable-next-line react-hooks/refs -- unread markers read a ref by design; re-rendered by activity polling */}
       {activity.map((a) => {
         const id = a.job_id || a.task_id;
         const unread = hasUnread(a);

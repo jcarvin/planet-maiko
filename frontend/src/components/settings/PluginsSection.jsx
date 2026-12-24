@@ -322,6 +322,7 @@ function ListField({ label, meta, value, onChange }) {
   const [text, setText] = useState(csv);
   const [focused, setFocused] = useState(false);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync draft text from props when not editing
     if (!focused) setText(csv);
   }, [csv, focused]);
   return (

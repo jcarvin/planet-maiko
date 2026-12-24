@@ -127,7 +127,7 @@ class TestFullAgentLifecycle:
 
         # ---- 7. Prepare agent work area (branch-only, no worktree for speed) ----
         repo_path = _make_temp_git_repo(tmp_path)
-        from planet_maiko.agents.coding_agent import _write_task_file, _write_claude_md
+        from planet_maiko.agents.runtime.scaffold import _write_task_file, _write_claude_md
         work_dir = str(tmp_path / "workdir")
         os.makedirs(work_dir)
 
@@ -145,7 +145,9 @@ class TestFullAgentLifecycle:
         with open(claude_md, encoding="utf-8") as f:
             content = f.read()
         assert "maiko report" in content
-        assert "maiko feedback" in content
+        # Since 02259e5 feedback goes through `maiko reply --type feedback`.
+        assert "maiko reply" in content
+        assert "`feedback`" in content
         assert "task-e2e-1" in content
 
         # ---- 8. Simulate agent communication via inbox ----
@@ -197,8 +199,10 @@ class TestBrainCycle:
         assert isinstance(results, dict)
 
         expected_phases = [
-            "agents", "awareness", "correlator", "pupdates", "learning",
-            "heartbeats", "projects",
+            # correlator was replaced by Automations (00cce66); heartbeats
+            # phase was removed in c1aa3c2.
+            "agents", "awareness", "automations", "pupdates", "learning",
+            "projects",
         ]
         for phase in expected_phases:
             assert phase in results, f"Missing phase '{phase}' in cycle results"
@@ -223,7 +227,7 @@ class TestBrainCycle:
         # exercise the cycle's aggregation path. One cluster per signal
         # → one new Learning per signal (simplest valid clustering).
         from planet_maiko.brain.learning import clustering as _clustering
-        def fake_attach(category, existing, signals):
+        def fake_attach(category, existing, signals, rejected=None):
             return [
                 {"existing_id": None, "canonical": s.text[:80], "member_ids": [s.id]}
                 for s in signals
@@ -466,7 +470,7 @@ class TestLearningPipeline:
 class TestConflictDetection:
 
     def test_union_find_basic_clustering(self, app, db):
-        from planet_maiko.brain.awareness.conflicts import UnionFind
+        from planet_maiko.brain.awareness.conflicts._helpers import UnionFind
 
         uf = UnionFind()
         uf.union("agent-1", "agent-2")
@@ -478,7 +482,7 @@ class TestConflictDetection:
         assert uf.find("agent-1") != uf.find("agent-4")
 
     def test_union_find_disjoint_clusters(self, app, db):
-        from planet_maiko.brain.awareness.conflicts import UnionFind
+        from planet_maiko.brain.awareness.conflicts._helpers import UnionFind
 
         uf = UnionFind()
         uf.union("a", "b")
@@ -489,7 +493,7 @@ class TestConflictDetection:
         assert uf.find("a") != uf.find("c")
 
     def test_union_find_single_element_is_own_root(self, app, db):
-        from planet_maiko.brain.awareness.conflicts import UnionFind
+        from planet_maiko.brain.awareness.conflicts._helpers import UnionFind
 
         uf = UnionFind()
         assert uf.find("solo") == "solo"
@@ -597,7 +601,13 @@ class TestAPISmokeTests:
         data = resp.get_json()
         assert data["task"]["status"] == "in_progress"
         assert data["agent"]["id"] == "agent-api-assign"
-        assert data["worktree"]["status"] == "ready"
+        # Since 574dbbf assign enqueues an AgentJob; worktree prep happens
+        # later in the cycle's execute_agent_jobs phase.
+        job = data["job"]
+        assert job["status"] == "queued"
+        assert job["agent_profile_id"] == "agent-api-assign"
+        assert job["source_task_id"] == "task-api-assign"
+        assert data["task"]["metadata"]["agent_job_id"] == job["id"]
 
     def test_agent_inbox_send_and_receive(self, client, app, db):
         """POST then GET agent inbox messages."""
@@ -669,7 +679,9 @@ class TestAPISmokeTests:
 
 class TestAgentMonitor:
 
-    def test_process_agent_done_completes_task(self, app, db):
+    def test_process_agent_done_is_record_only(self, app, db):
+        # Agents no longer auto-close tasks: agent_done pupdates are marked
+        # processed but the task state is left for the user / pr_merged.
         task = Task(id="task-mon-1", title="Monitor test", status="in_progress")
         db.session.add(task)
 
@@ -686,10 +698,12 @@ class TestAgentMonitor:
 
         from planet_maiko.agents.monitor import process_agent_pupdates
         result = process_agent_pupdates()
-        assert result["completed_tasks"] == 1
+        assert result["completed_tasks"] == 0
+        assert result["processed"] == 1
 
-        refreshed = db.session.get(Task, "task-mon-1")
-        assert refreshed.status == "done"
+        db.session.expire_all()
+        assert db.session.get(Task, "task-mon-1").status == "in_progress"
+        assert db.session.get(Pupdate, "pup-agent-done-1").brain_processed is True
 
     def test_agent_activity_tracks_recent(self, app, db):
         # get_agent_activity filters out pupdates whose task is
@@ -726,27 +740,6 @@ class TestAgentMonitor:
 # ---------------------------------------------------------------------------
 # Test 13: Specialization scoring in recommendations
 # ---------------------------------------------------------------------------
-
-
-# ---------------------------------------------------------------------------
-# Test 15: Pupdate Correlator
-# ---------------------------------------------------------------------------
-
-
-class TestCorrelator:
-
-    def test_correlator_runs_without_error(self, app, db):
-        """Correlator should run cleanly even with no matching patterns."""
-        pup = Pupdate(
-            id="pup-corr-1", source="github", type="pr_ci_failed",
-            title="CI failed", priority="high",
-        )
-        db.session.add(pup)
-        db.session.commit()
-
-        from planet_maiko.brain.pupdates.correlator import correlate
-        result = correlate()
-        assert isinstance(result, dict)
 
 
 # ---------------------------------------------------------------------------
@@ -797,13 +790,23 @@ class TestCustomSkills:
         resp = client.delete("/api/skills/skill-del")
         assert resp.status_code == 200
 
-    def test_cannot_delete_default_skill(self, client, app, db):
+    def test_delete_default_skill_soft_deletes(self, client, app, db):
+        # Since 4d0b4bc defaults are tombstoned (deleted_at) instead of
+        # refused, so the boot-time seed pass doesn't re-create them.
         skill = CustomSkill(
             id="skill-default", name="Default",
-            prompt="Cant delete", is_default=True,
+            prompt="Tombstone me", is_default=True,
         )
         db.session.add(skill)
         db.session.commit()
 
         resp = client.delete("/api/skills/skill-default")
-        assert resp.status_code == 400
+        assert resp.status_code == 200
+
+        db.session.expire_all()
+        row = db.session.get(CustomSkill, "skill-default")
+        assert row is not None
+        assert row.deleted_at is not None
+
+        ids = [s["id"] for s in client.get("/api/skills").get_json()]
+        assert "skill-default" not in ids

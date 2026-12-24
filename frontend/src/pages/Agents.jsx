@@ -17,7 +17,7 @@ export default function Agents() {
   const [profiles, setProfiles] = useState([]);
   const [agents, setAgents] = useState([]);
   const [activity, setActivity] = useState([]);
-  const [queued, setQueued] = useState([]);
+  const [, setQueued] = useState([]);
   const [conflicts, setConflicts] = useState([]);
   const [allLearnings, setAllLearnings] = useState({});
   const [loading, setLoading] = useState(true);
@@ -52,6 +52,7 @@ export default function Agents() {
     setLoading(false);
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch once on mount
   useEffect(() => { fetchData(); }, []);
 
   useEffect(() => {

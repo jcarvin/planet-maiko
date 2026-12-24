@@ -104,7 +104,7 @@ export default function Settings() {
         ) {
           api.refreshScene().catch(() => {});
         }
-      } catch (err) {
+      } catch {
         setSaveState("error");
       } finally {
         savingRef.current = false;

@@ -23,7 +23,7 @@ This is a personal fork of Planet Maiko, a local, single-user Flask + React deve
 cd frontend && npm run lint && npm run build
 ```
 
-Upstream already had failing tests and lint errors. They're listed in `docs/fork/BASELINE.md`. Until ROADMAP step 0.3 lands, the bar is **no new failures or lint errors**. New code needs its own passing tests.
+The bar is **all green**: `pytest`, `npm run lint` and `npm run build` must pass with zero failures, errors or warnings (see `docs/fork/BASELINE.md`). New code needs its own passing tests.
 
 ## Where things live
 

@@ -12,6 +12,7 @@
 
 // Sentinel for stashed fenced code blocks. ESC (\x1b) won't appear in
 // normal text so it can't collide with anything an agent writes.
+// eslint-disable-next-line no-control-regex -- ESC sentinel is intentional
 const CB_RE = /\x1bCB(\d+)\x1b/g;
 const cbMarker = (i) => `\x1bCB${i}\x1b`;
 
@@ -27,7 +28,7 @@ export function renderMarkdown(text) {
   // chewed up by the block/inline transforms. Restore at the end.
   const codeBlocks = [];
   text = text.replace(
-    /```([a-zA-Z0-9_+\-]*)\n([\s\S]*?)```/g,
+    /```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g,
     (_m, lang, code) => {
       const escaped = escapeHtml(code).replace(/\n$/, "");
       codeBlocks.push(
@@ -48,6 +49,7 @@ export function renderMarkdown(text) {
 
 function renderBlock(block) {
   if (!block) return "";
+  // eslint-disable-next-line no-control-regex -- ESC sentinel is intentional
   if (/^\x1bCB\d+\x1b$/.test(block)) return block;
 
   const heading = block.match(/^(#{1,6}) (.+)$/);
@@ -85,7 +87,7 @@ function renderBlock(block) {
   if (
     lines.length >= 2 &&
     lines.every((l) => l.includes("|")) &&
-    /^[\s|:\-]+$/.test(lines[1]) &&
+    /^[\s|:-]+$/.test(lines[1]) &&
     lines[1].includes("-")
   ) {
     const rows = lines

@@ -64,6 +64,7 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
         if (!cancelled) setLoadingMeta(false);
       });
     return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load metadata once on mount
   }, []);
 
   const toggleLabel = (id) => {

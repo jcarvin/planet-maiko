@@ -66,7 +66,7 @@ export default function Automations() {
       setEditMcps((detail.mcps || []).join(", "));
       setEditing(false);
       setResult(null);
-    } catch (err) {
+    } catch {
       setSelected(s);
     }
   };
@@ -102,7 +102,7 @@ export default function Automations() {
             working_dir = prompt("Repo path to analyze:", repos[0]);
             if (!working_dir) { setRunning(false); return; }
           }
-        } catch (e) {}
+        } catch { /* best effort: fall through without a repo path */ }
       }
       const res = await api.runSkill(name, {
         context: {
@@ -412,6 +412,7 @@ function AutomationsList() {
       .finally(() => setLoading(false));
   };
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch once on mount
   useEffect(() => { fetchAll(); }, []);
 
   const toggle = async (a) => {

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/purity -- particles are randomized per render on purpose */
 /**
  * Page-level weather and seasonal ambient effects. Drifting clouds,
  * raindrops, snowflakes, fog, spring flowers, summer fireflies, autumn

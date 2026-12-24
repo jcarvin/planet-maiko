@@ -18,6 +18,7 @@ export default function RunFlowModal({ task, onClose, onLaunched }) {
 
   useEffect(() => {
     const desc = task.metadata?.description || "";
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- seed form fields from the task
     setInput(`${task.title}${desc ? `\n\n${desc}` : ""}`);
     setRepo(task.metadata?.repo || "");
     api

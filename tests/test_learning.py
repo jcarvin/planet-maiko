@@ -32,7 +32,8 @@ def test_process_signals_creates_learning_from_signal(app, db):
     assert learning.rule == sig.text
     assert learning.category == "null_safety"
     assert learning.signal_count == 1
-    assert learning.status == "pending"
+    # Single-signal learnings incubate until a second signal lands (a93b77e).
+    assert learning.status == "incubating"
 
 
 def test_process_signals_aggregates_duplicate_signals(app, db):

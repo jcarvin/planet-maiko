@@ -24,6 +24,7 @@ export default function SystemHealth() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch then poll
     fetch();
     const interval = setInterval(fetch, POLL_MS);
     return () => clearInterval(interval);

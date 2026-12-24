@@ -6,7 +6,6 @@ import {
 import { api } from "../../api/client";
 import { showToast } from "../Toast";
 import { formatRepo, useDefaultOrg, useConfiguredRepos } from "../../utils/repo";
-import { relativeTime } from "../../utils/dates";
 import CardAvatar from "../CardAvatar";
 import CardArt from "../CardArt";
 import ProfileDetailModal from "./ProfileDetailModal";
@@ -125,20 +124,6 @@ function ProfileCard({ profile, onOpen }) {
     </button>
   );
 }
-
-
-// Days since the profile's created_at, floored. Returns null when
-// the timestamp is missing or unparseable so the card doesn't render
-// "NaNd old". Same locale-relaxed parsing as everywhere else — ISO
-// strings from the API plus tz markers handle correctly.
-function ageInDays(createdAt) {
-  if (!createdAt) return null;
-  const created = new Date(createdAt);
-  if (isNaN(created.getTime())) return null;
-  const ms = Date.now() - created.getTime();
-  return Math.max(0, Math.floor(ms / 86400000));
-}
-
 
 
 /**

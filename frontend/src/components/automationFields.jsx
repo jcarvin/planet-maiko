@@ -324,6 +324,7 @@ function FieldInput({ field, value, datalists, optionsMap, onChange }) {
 
 
 
+// eslint-disable-next-line react-refresh/only-export-components -- helper shared with the field components
 export function defaultConfigFor(schema) {
   if (!schema || !schema.fields) return {};
   const out = {};

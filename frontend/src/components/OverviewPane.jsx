@@ -34,7 +34,6 @@ import "./OverviewPane.css";
 // doesn't click an "Open" that bounces back to Home.
 function resolveAction(m) {
   if (!m) return null;
-  const taskId = m.source_task_id || m.extra?.task_id;
   const jobId = m.extra?.job_id;
   const kind = m.kind;
 
@@ -116,6 +115,7 @@ export default function OverviewPane() {
   // the previous render".
   const STALE_HOURS = 24;
   const staleNotificationCount = useMemo(() => {
+    // eslint-disable-next-line react-hooks/purity -- staleness is recomputed when memos change; that is fine
     const now = Date.now();
     return memos.filter((m) => {
       if (m.kind !== "notification") return false;
@@ -217,7 +217,7 @@ export default function OverviewPane() {
           needs: overview.needs.filter((n) => n.memo_id !== memoId),
         });
       }
-    } catch (err) {
+    } catch {
       showToast("Couldn't dismiss", "high");
     }
   };

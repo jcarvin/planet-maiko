@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   Check, Loader, FileText, MessageSquare,
   Sparkles, Clock, AlertTriangle, Activity, GitPullRequest, X,
@@ -338,7 +338,6 @@ function DiffPanel({ jobId, job, task, onChanged }) {
   // toggle lived. Session-only state -- the user who wants wide for
   // one file usually wants it for the whole review.
   const [sidebarHidden, setSidebarHidden] = useState(false);
-  const navigate = useNavigate();
 
   const refetch = useCallback(async () => {
     setLoading(true);
@@ -762,7 +761,7 @@ function InlineMarker({ count, focused, onClick, registerRef }) {
 // Plan panel
 // ---------------------------------------------------------------------------
 
-function PlanPanel({ jobId, task, onChanged }) {
+function PlanPanel({ jobId, onChanged }) {
   const id = jobId;
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -895,6 +894,7 @@ function ReportPanel({ job, task }) {
     }
   }, [sourceTaskId]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch proposals when the source task changes
     refetchProposals();
   }, [refetchProposals]);
 
