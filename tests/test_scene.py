@@ -2,7 +2,6 @@
 
 import pytest
 from datetime import datetime, date, timezone
-from unittest.mock import patch
 from planet_maiko.brain.creativity.scene import (
     generate,
     _time_bucket,
@@ -143,8 +142,7 @@ def test_detect_holiday_thanksgiving():
 # ---------------------------------------------------------------------------
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_returns_required_keys(mock_note):
+def test_generate_returns_required_keys():
     now = datetime(2026, 6, 15, 14, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", temperature_f=75, now=now)
 
@@ -160,8 +158,7 @@ def test_generate_returns_required_keys(mock_note):
     assert "mood" in s
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_correct_time_bucket(mock_note):
+def test_generate_correct_time_bucket():
     morning = datetime(2026, 4, 10, 9, 0, tzinfo=timezone.utc)
     scene = generate(now=morning)
     assert scene["context"]["time_bucket"] == "morning"
@@ -171,15 +168,13 @@ def test_generate_correct_time_bucket(mock_note):
     assert scene["context"]["time_bucket"] == "night"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_correct_season(mock_note):
+def test_generate_correct_season():
     summer = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
     scene = generate(now=summer)
     assert scene["context"]["season"] == "summer"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_holiday_specials(mock_note):
+def test_generate_holiday_specials():
     halloween = datetime(2026, 10, 31, 20, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=halloween)
     assert scene["context"]["holiday"] == "halloween"
@@ -187,8 +182,7 @@ def test_generate_holiday_specials(mock_note):
     assert scene["scene"]["maiko_outfit"] == "witch_hat"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_rain_weather_overlay(mock_note):
+def test_generate_rain_weather_overlay():
     now = datetime(2026, 5, 10, 14, 0, tzinfo=timezone.utc)
     scene = generate(weather="rain", temperature_f=60, now=now)
     overlay = scene["scene"]["weather_overlay"]
@@ -196,8 +190,7 @@ def test_generate_rain_weather_overlay(mock_note):
     assert overlay["type"] == "rain"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_snow_weather_overlay(mock_note):
+def test_generate_snow_weather_overlay():
     now = datetime(2026, 1, 15, 14, 0, tzinfo=timezone.utc)
     scene = generate(weather="snow", temperature_f=20, now=now)
     overlay = scene["scene"]["weather_overlay"]
@@ -206,46 +199,40 @@ def test_generate_snow_weather_overlay(mock_note):
     assert overlay["intensity"] == "heavy"  # temp < 25
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_moon_at_night(mock_note):
+def test_generate_moon_at_night():
     night = datetime(2026, 3, 15, 23, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=night)
     assert scene["scene"]["celestial"]["type"] == "moon"
     assert "phase" in scene["scene"]["celestial"]
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_sun_during_day(mock_note):
+def test_generate_sun_during_day():
     day = datetime(2026, 6, 15, 10, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=day)
     assert scene["scene"]["celestial"]["type"] == "sun"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_southern_hemisphere_season_flip(mock_note):
+def test_generate_southern_hemisphere_season_flip():
     january = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=january, latitude=-33.8)
     assert scene["context"]["season"] == "summer"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_sleeping_outfit_at_night(mock_note):
+def test_generate_sleeping_outfit_at_night():
     # Non-holiday clear night
     night = datetime(2026, 8, 15, 23, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=night)
     assert scene["scene"]["maiko_outfit"] == "sleeping"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_christmas_specials(mock_note):
+def test_generate_christmas_specials():
     xmas = datetime(2026, 12, 25, 14, 0, tzinfo=timezone.utc)
     scene = generate(weather="snow", now=xmas)
     assert "christmas_tree" in scene["scene"]["specials"]
     assert scene["scene"]["maiko_outfit"] == "santa_hat"
 
 
-@patch("planet_maiko.brain.creativity.scene._generate_creative_note", return_value=None)
-def test_generate_pride_specials(mock_note):
+def test_generate_pride_specials():
     pride = datetime(2026, 6, 15, 14, 0, tzinfo=timezone.utc)
     scene = generate(weather="clear", now=pride)
     assert scene["context"]["holiday"] == "pride"
