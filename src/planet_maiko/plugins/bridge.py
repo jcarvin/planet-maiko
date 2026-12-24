@@ -785,8 +785,12 @@ class BridgePlugin(MaikoPlugin):
         try:
             runtime = self.runtime_factory(settings.get("claude_bin"))
             started = _aware(run.started_at)
-            since = self.compute_since(config, started)
+            # Never hold a DB transaction open across a claude call (tool
+            # discovery below, the main run further down): SQLite writers
+            # elsewhere in the app would queue behind it.
+            db.session.commit()
             allowed, rejected, known = self.resolve_allowed_tools(config, settings, runtime=runtime)
+            since = self.compute_since(config, started)
             run.since = since
             run.allowed_tools = allowed
             run.rejected_tools = rejected
@@ -798,6 +802,7 @@ class BridgePlugin(MaikoPlugin):
                 )
 
             prompt = self.compose_prompt(since, config)
+            db.session.commit()  # close any read tx build_prompt opened
             logger.info(f"[bridge:{self.name}] run {run_id}: since={since.isoformat()} tools={allowed}")
             result = runtime.send_json(
                 prompt,
