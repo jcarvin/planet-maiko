@@ -4,6 +4,7 @@ import { showToast } from "../components/Toast";
 import AssignAgentModal from "../components/AssignAgentModal";
 import RunFlowModal from "../components/RunFlowModal";
 import TaskCard from "../components/TaskCard";
+import { useTracker } from "../utils/tracker";
 import ViewPlanModal from "./tasks/ViewPlanModal";
 import TaskDetailModal from "./tasks/TaskDetailModal";
 import ModalPortal from "../components/ModalPortal";
@@ -62,17 +63,16 @@ export default function Tasks() {
   const [editForm, setEditForm] = useState({ ...INITIAL_EDIT_FORM });
   const [detailTask, setDetailTask] = useState(null);
 
-  const [config, setConfig] = useState(null);
+  const tracker = useTracker();
   const [agentNames, setAgentNames] = useState({});
   const [profiles, setProfiles] = useState([]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [t, p, cfg, prof] = await Promise.all([api.getTasks(), api.getProjects(), api.getConfig(), api.getProfiles()]);
+      const [t, p, prof] = await Promise.all([api.getTasks(), api.getProjects(), api.getProfiles()]);
       setTasks(t);
       setProjects(p);
-      setConfig(cfg);
       setProfiles(prof || []);
       setAgentNames(Object.fromEntries((prof || []).map((a) => [a.id, a.display_name])));
     } catch (err) { console.error(err); }
@@ -152,18 +152,18 @@ export default function Tasks() {
         <button className="btn" onClick={() => { setShowProjectForm(!showProjectForm); setShowTaskForm(false); }}>
           <FolderPlus size={12} /> New Project
         </button>
-        {config?.linear?.enabled && (
+        {tracker.active !== "none" && (
           <button className="btn" onClick={async () => {
-            showToast("Importing from Linear...", "normal");
+            showToast(`Importing from ${tracker.display_name}...`, "normal");
             try {
-              const result = await api.importLinear();
-              showToast(`${result.tasks_created} task(s) and ${result.projects_created} project(s) came in from Linear`, "normal");
+              const result = await api.importTracker();
+              showToast(`${result.tasks_created} task(s) and ${result.projects_created} project(s) came in from ${tracker.display_name}`, "normal");
               fetchData();
             } catch (err) {
-              showToast(err.message || "Couldn't import from Linear", "high");
+              showToast(err.message || `Couldn't import from ${tracker.display_name}`, "high");
             }
           }}>
-            <Download size={12} /> Import from Linear
+            <Download size={12} /> Import from {tracker.display_name}
           </button>
         )}
       </div>

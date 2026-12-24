@@ -3,10 +3,14 @@ import { X, Loader, Send } from "@icons";
 import { api } from "../api/client";
 import { showToast } from "./Toast";
 import ModalPortal from "./ModalPortal";
-import "./LinearCreateModal.css";
+import "./TrackerCreateModal.css";
 
 /**
- * Send-to-Linear modal. Opens from a task's "Send to Linear" button
+ * Send-to-tracker modal. Labels follow the active tracker's display
+ * name (GET /api/tracker); the pickers below are Linear-shaped since
+ * Linear is the only tracker implemented so far.
+ *
+ * Opens from a task's "Send to <tracker>" button
  * (TaskCard), fetches the team's workflow states / labels / cycles /
  * projects / members on mount, and lets the user fill in the Linear-
  * specific bits before firing issueCreate.
@@ -21,7 +25,8 @@ import "./LinearCreateModal.css";
  * sync_close is opt-in and default off — the checkbox is labeled so
  * the user knows nothing happens to Linear unless they flip it.
  */
-export default function LinearCreateModal({ task, onClose, onCreated }) {
+export default function TrackerCreateModal({ task, tracker, onClose, onCreated }) {
+  const trackerName = tracker?.display_name || "Linear";
   const [meta, setMeta] = useState(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [metaError, setMetaError] = useState(null);
@@ -58,7 +63,7 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
       })
       .catch((err) => {
         if (cancelled) return;
-        setMetaError(err?.message || "Couldn't load Linear team");
+        setMetaError(err?.message || `Couldn't load ${trackerName} team`);
       })
       .finally(() => {
         if (!cancelled) setLoadingMeta(false);
@@ -101,15 +106,15 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
         due_date: dueDate || undefined,
         sync_close: syncClose,
       };
-      const result = await api.sendTaskToLinear(task.id, payload);
+      const result = await api.sendTaskToTracker(task.id, payload);
       showToast(
-        `Sent to Linear as ${result.linear_identifier || "new issue"} 🐾`,
+        `Sent to ${trackerName} as ${result.key || result.linear_identifier || "new issue"} 🐾`,
         "normal",
       );
       onCreated?.(result);
       onClose();
     } catch (err) {
-      showToast("Linear create failed: " + (err?.message || "unknown"), "high");
+      showToast(`${trackerName} create failed: ` + (err?.message || "unknown"), "high");
     }
     setSubmitting(false);
   };
@@ -124,7 +129,7 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
       <div className="linear-create-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <Send size={14} />
-          <span>Send to Linear</span>
+          <span>Send to {trackerName}</span>
           {meta?.key && meta?.name && (
             <span className="linear-team-chip">{meta.key} · {meta.name}</span>
           )}
@@ -145,9 +150,9 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
           </div>
         ) : metaError ? (
           <div className="linear-modal-error">
-            <p>Couldn't load Linear team metadata.</p>
+            <p>Couldn't load {trackerName} team metadata.</p>
             <p><small>{metaError}</small></p>
-            <p><small>Check Settings → Integrations → Linear for API key + team.</small></p>
+            <p><small>Check Settings → Integrations → {trackerName} for API key + team.</small></p>
           </div>
         ) : (
           <form className="modal-body linear-create-form" onSubmit={handleSubmit}>
@@ -289,11 +294,11 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
                 onChange={(e) => setSyncClose(e.target.checked)}
               />
               <span>
-                Close the Linear issue when this task closes
+                Close the {trackerName} issue when this task closes
                 <small>
                   Off by default — when on, marking this task done or
                   cancelled in Maiko pushes the matching state to
-                  Linear. Leave off while testing.
+                  {trackerName}. Leave off while testing.
                 </small>
               </span>
             </label>
@@ -309,7 +314,7 @@ export default function LinearCreateModal({ task, onClose, onCreated }) {
               >
                 {submitting
                   ? <><Loader size={10} className="spin" /> Sending…</>
-                  : <><Send size={10} /> Send to Linear</>}
+                  : <><Send size={10} /> Send to {trackerName}</>}
               </button>
             </div>
           </form>
