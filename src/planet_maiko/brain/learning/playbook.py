@@ -147,7 +147,7 @@ def build_playbook(parent_repo_path, *, context_tags=None):
             parts.append("## Team Playbook")
             parts.append("")
             parts.append(
-                "Tribal knowledge the pack has captured about this repo "
+                "Team knowledge agents have captured about this repo "
                 "and how to work in it. Read before starting — saves you "
                 "from re-discovering things another agent already figured out."
             )

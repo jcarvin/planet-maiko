@@ -18,6 +18,7 @@ reassign, automate, or cancel anything from this surface.
 """
 
 from __future__ import annotations
+from planet_maiko.copy import HOST_NAME
 
 import json
 import logging
@@ -291,6 +292,6 @@ def _history_text(exclude_last_user=False, limit=20):
         return "(no prior messages, this is the first turn.)"
     lines = []
     for m in rows:
-        speaker = "You" if m.role == "user" else "Maiko"
+        speaker = "You" if m.role == "user" else HOST_NAME
         lines.append(f"{speaker}: {m.content}")
     return "\n\n".join(lines)

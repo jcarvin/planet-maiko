@@ -9,6 +9,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+from planet_maiko.copy import APP_NAME
 
 from planet_maiko.config import maiko_api_url
 
@@ -16,7 +17,7 @@ MAIKO_API = maiko_api_url()
 
 
 def api_request(path, method="GET", data=None):
-    """Make a request to the Planet Maiko API.
+    """Make a request to the backend API.
 
     Calls sys.exit(1) on connection or HTTP errors with a friendly
     message — CLI commands generally don't want to handle these.
@@ -34,7 +35,7 @@ def api_request(path, method="GET", data=None):
         print(f"Error: {e.code} - {body}", file=sys.stderr)
         sys.exit(1)
     except urllib.error.URLError:
-        print(f"Error: Could not connect to Planet Maiko at {MAIKO_API}", file=sys.stderr)
+        print(f"Error: Could not connect to {APP_NAME} at {MAIKO_API}", file=sys.stderr)
         print(f"  Is the server running? (maiko serve)", file=sys.stderr)
         sys.exit(1)
 

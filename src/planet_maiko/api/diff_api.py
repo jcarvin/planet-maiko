@@ -21,6 +21,7 @@ import logging
 import os
 import subprocess
 from datetime import datetime, timezone
+from planet_maiko.copy import APP_NAME
 
 from flask import Blueprint, current_app, jsonify, request
 
@@ -524,7 +525,7 @@ def _build_pr_body(task, comments):
             marker = "✓" if c.status == "resolved" else "·"
             lines.append(f"- {marker} `{c.file_path}:{c.line_number}` — {c.body.splitlines()[0] if c.body else ''}")
         lines.append("")
-    lines.append("_Opened by Planet Maiko after local review._")
+    lines.append(f"_Opened by {APP_NAME} after local review._")
     return "\n".join(lines)
 
 

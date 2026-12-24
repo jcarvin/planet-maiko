@@ -24,6 +24,7 @@ reply handling), both of which call `_get_runtime` to pick a runtime.
 import logging
 import uuid
 from datetime import datetime, timezone
+from planet_maiko.copy import APP_NAME
 
 from planet_maiko.config import load_config
 from planet_maiko.database import db
@@ -237,7 +238,7 @@ def run_skill_as_agent(agent_profile_id, skill_name, context=None, working_dir=N
     # shape every response. Generic defaults are used when fields are
     # empty so the model always sees a consistent preamble.
     preamble_lines = [
-        f"You are {profile.display_name or 'an agent'}, a Planet Maiko {profile.role} agent.",
+        f"You are {profile.display_name or 'an agent'}, a {profile.role} agent in {APP_NAME}.",
     ]
     if profile.scope_repo:
         preamble_lines.append(f"You specialize in the {profile.scope_repo} repository.")

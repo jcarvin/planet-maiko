@@ -15,6 +15,7 @@ global learning pool.
 
 import logging
 from datetime import datetime, timezone
+from planet_maiko.copy import NOUNS
 
 from planet_maiko.database import db
 from planet_maiko.models.pupdate import Pupdate
@@ -79,8 +80,8 @@ def start_gathering():
         source_id=f"pack-insights/{now.strftime('%Y-%m-%dT%H:%M:%S')}",
         type="pack_insights_signal",
         priority="normal",
-        title="Pack Insights: gathering from the pack",
-        body="Maiko is asking every active agent to share feedback and insights from their work today.",
+        title=f"{NOUNS['retro']}: checking in with agents",
+        body="Asking every active agent to share feedback and insights from their work today.",
         actionable=False,
         tags=["pack-insights"],
     )
@@ -91,7 +92,7 @@ def start_gathering():
     # working_path (meaning the agent has a live worktree + session)
     # and haven't been closed out.
     prompt = (
-        "End-of-day check-in around the campfire. Reflect on your work "
+        "End-of-day check-in. Reflect on your work "
         "today and share three kinds of things via separate reply "
         "calls:\n\n"
         "1. FEEDBACK — coding rules or patterns you think should apply "
