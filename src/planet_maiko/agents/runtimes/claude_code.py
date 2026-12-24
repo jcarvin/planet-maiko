@@ -134,7 +134,7 @@ class ClaudeCodeRuntime(AgentRuntime):
         env["ENABLE_PROMPT_CACHING_1H"] = "1"
         return env
 
-    def send(self, prompt, working_dir=None, timeout=300, model=None, allowed_tools=None, session_id=None, skip_permissions=False, permission_mode=None, effort=None, source=None):
+    def send(self, prompt, working_dir=None, timeout=300, model=None, allowed_tools=None, session_id=None, skip_permissions=False, permission_mode=None, effort=None, source=None, extra_args=None):
         """Send a prompt to claude CLI in print mode.
 
         Uses --print for single prompt/response (no interactive session).
@@ -160,6 +160,10 @@ class ClaudeCodeRuntime(AgentRuntime):
         runs that should explore the repo without being able to
         modify it. Mutually useful with skip_permissions=False so the
         sandbox is enforced by the runtime, not by trust.
+
+        extra_args is a list of additional CLI flags appended verbatim
+        (e.g. ["--tools", "", "--disallowedTools", "Bash"]). The Claude
+        bridge uses it to strip built-in tools from read-only runs.
         """
         if not prompt or not prompt.strip():
             return {
@@ -213,6 +217,9 @@ class ClaudeCodeRuntime(AgentRuntime):
             for tool in allowed_tools:
                 cmd.extend(["--allowedTools", tool])
 
+        if extra_args:
+            cmd.extend(extra_args)
+
         try:
             result = subprocess.run(
                 cmd,
@@ -245,6 +252,7 @@ class ClaudeCodeRuntime(AgentRuntime):
             session_used = None
             duration_ms = None
             total_cost_usd = None
+            permission_denials = None
             try:
                 import json as _json
                 data = _json.loads(stdout)
@@ -254,6 +262,8 @@ class ClaudeCodeRuntime(AgentRuntime):
                     session_used = data.get("session_id") or session_id
                     duration_ms = data.get("duration_ms")
                     total_cost_usd = data.get("total_cost_usd")
+                    if isinstance(data.get("permission_denials"), list):
+                        permission_denials = data.get("permission_denials")
             except Exception:
                 pass
 
@@ -273,6 +283,7 @@ class ClaudeCodeRuntime(AgentRuntime):
                 "usage": usage,
                 "duration_ms": duration_ms,
                 "total_cost_usd": total_cost_usd,
+                "permission_denials": permission_denials,
             }
 
         except subprocess.TimeoutExpired:
@@ -317,7 +328,7 @@ class ClaudeCodeRuntime(AgentRuntime):
         except Exception as e:
             logger.debug(f"[claude-code] token usage log failed: {e}")
 
-    def send_json(self, prompt, working_dir=None, timeout=300, model=None, allowed_tools=None, permission_mode=None, effort=None, source=None):
+    def send_json(self, prompt, working_dir=None, timeout=300, model=None, allowed_tools=None, permission_mode=None, effort=None, source=None, extra_args=None):
         """Send a prompt and parse the response as JSON.
 
         Wraps the prompt with instructions to return JSON.
@@ -328,7 +339,7 @@ class ClaudeCodeRuntime(AgentRuntime):
             "Respond with ONLY valid JSON, no markdown fencing, no explanation."
         )
 
-        result = self.send(json_prompt, working_dir=working_dir, timeout=timeout, model=model, allowed_tools=allowed_tools, permission_mode=permission_mode, effort=effort, source=source)
+        result = self.send(json_prompt, working_dir=working_dir, timeout=timeout, model=model, allowed_tools=allowed_tools, permission_mode=permission_mode, effort=effort, source=source, extra_args=extra_args)
 
         if not result["success"]:
             return result
