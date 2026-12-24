@@ -8,6 +8,7 @@ page; backup ops stay here because there's no DB-snapshot UI.
 """
 
 import sys
+from planet_maiko.copy import APP_NAME
 
 from planet_maiko.cli._helpers import api_request
 from planet_maiko.config import MAIKO_PORT
@@ -17,7 +18,7 @@ def cmd_status(args):
     """Show system health status."""
     import subprocess
 
-    print("=== Planet Maiko Status ===\n")
+    print(f"=== {APP_NAME} status ===\n")
 
     # Check backend
     try:
@@ -71,9 +72,9 @@ def cmd_status(args):
 
 
 def cmd_serve(args):
-    """Start the Planet Maiko server."""
+    """Start the backend server."""
     from planet_maiko.app import create_app
-    print(f"Starting Planet Maiko on http://{args.host}:{args.port}")
+    print(f"Starting {APP_NAME} on http://{args.host}:{args.port}")
     app = create_app(start_scheduler=True)
     app.run(host=args.host, port=args.port, debug=args.debug, use_reloader=False)
 
@@ -147,6 +148,7 @@ def cmd_up(args):
                     pass
 
     # Backend via the same interpreter so PATH doesn't matter.
+    print(f"[up] starting {APP_NAME}")
     print(f"[up] backend  http://{host}:{backend_port}")
     _spawn(
         [sys.executable, "-m", "planet_maiko.cli.main",
@@ -371,7 +373,7 @@ def cmd_db_schema(args):
 def register(subparsers):
     """Register admin/server lifecycle subcommands."""
     # maiko status
-    p = subparsers.add_parser("status", help="Check Planet Maiko status")
+    p = subparsers.add_parser("status", help=f"Check {APP_NAME} status")
     p.set_defaults(func=cmd_status)
 
     # maiko db-schema [--table NAME]
@@ -390,7 +392,7 @@ def register(subparsers):
     p.set_defaults(func=cmd_reset_skill)
 
     # maiko serve
-    p = subparsers.add_parser("serve", help="Start Planet Maiko server")
+    p = subparsers.add_parser("serve", help=f"Start the {APP_NAME} backend server")
     p.add_argument("--host", default="127.0.0.1", help="Host to bind to")
     p.add_argument("--port", type=int, default=MAIKO_PORT, help="Port to listen on")
     p.add_argument("--debug", action="store_true", help="Enable debug mode")

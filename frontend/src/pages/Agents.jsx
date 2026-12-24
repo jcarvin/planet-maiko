@@ -9,6 +9,7 @@ import ModalPortal from "../components/ModalPortal";
 import { useConfiguredRepos } from "../utils/repo";
 import { useAgentTypes } from "../hooks/useAgentTypes";
 import "./Agents.css";
+import { APP_NAME } from "../copy";
 
 export default function Agents() {
   const configuredRepos = useConfiguredRepos();
@@ -96,7 +97,7 @@ export default function Agents() {
       // ArrivalWatcher (mounted at App level) polls and pops a full
       // arrival modal once the agent has self-named — replacing the
       // old fire-too-early modal that showed "Arriving…" as a name.
-      showToast("A new agent is settling in… 🐾", "normal");
+      showToast("New agent created", "normal");
       fetchData();
     } catch (err) {
       showToast(err.message || "Create failed", "high");
@@ -221,9 +222,9 @@ export default function Agents() {
         </button>
         {tab === "profiles" && (
           <InfoButton title={<><Target size={16} /> Agent Profiles</>}>
-            <p>Each agent is a small character sheet — a name, an avatar, a role (coding, review, investigation, cartography), and a bio they wrote for themselves when they arrived. The bio rides along in every session, so the same agent feels like the same agent every time.</p>
+            <p>Each agent is a small character sheet — a name, an avatar, a role (coding, review, investigation, cartography), and a short bio written when it was created. The bio rides along in every session, so the same agent feels like the same agent every time.</p>
             <h4>How they're picked for a task</h4>
-            <p>When a task lands, Maiko looks for an agent matching (role, repo). First match wins; if nobody fits, a new pup arrives.</p>
+            <p>When a task comes in, {APP_NAME} looks for an agent matching (role, repo). First match wins; if none fits, a new agent is created.</p>
             <h4>What they carry in</h4>
             <p>The team's playbook (active Insights from below), their own bio, the role's protocol, and an optional Specialty (a per-task playbook for things like triage or repo analysis). Agents don't carry personal learning sets — patterns from your team's PRs get retrieved on-the-fly when an agent reviews code.</p>
           </InfoButton>

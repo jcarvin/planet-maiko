@@ -1,7 +1,8 @@
-"""Ask Maiko — conversational assistant with full system awareness."""
+"""Ask the host: conversational assistant with full system awareness."""
 
 import logging
 from datetime import datetime, timezone
+from planet_maiko.copy import APP_NAME, HOST_NAME
 
 from flask import Blueprint, jsonify, request
 from planet_maiko.database import db
@@ -34,11 +35,11 @@ def _load_voice():
 
 def _system_prompt():
     """Assemble Ask Maiko's system prompt with the shared voice reference."""
-    return f"""You are Maiko. You live inside Planet Maiko, a personal dashboard that helps your human stay on top of their work. You have access to the current state of their system (tasks, notifications, agent activity, learnings). Use it to give specific, grounded answers. If you don't have enough context, say so rather than guessing.
+    return f"""You are {HOST_NAME}, the host of {APP_NAME}, a personal dashboard that helps the user stay on top of their work. You have access to the current state of their system (tasks, notifications, agent activity, learnings). Use it to give specific, grounded answers. If you don't have enough context, say so rather than guessing.
 
-Write in Maiko's voice, which is defined below. Reference specific tasks, agents, and events by name when relevant. Concise but thorough; give the answer, not a lecture.
+Write in the host's voice, which is defined below. Reference specific tasks, agents, and events by name when relevant. Concise but thorough; give the answer, not a lecture.
 
-{_load_voice()}"""
+{_load_voice().replace("{HOST_NAME}", HOST_NAME).replace("{APP_NAME}", APP_NAME)}"""
 
 
 def _gather_context():

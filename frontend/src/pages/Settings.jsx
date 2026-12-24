@@ -13,6 +13,7 @@ import UsageSection from "../components/settings/UsageSection";
 import WorktreeMaintenanceSection from "../components/settings/WorktreeMaintenanceSection";
 import { invalidateDefaultOrg } from "../utils/repo";
 import "./Settings.css";
+import { HOST_NAME, NOUNS } from "../copy";
 
 /**
  * Settings page — composition root for the section components under
@@ -119,7 +120,7 @@ export default function Settings() {
   const handleRunPoller = async (name) => {
     try {
       const result = await api.runPoller(name);
-      flash(`${name} poller ran: ${result.created} new pupdate(s)`);
+      flash(`${name} poller ran: ${result.created} new ${NOUNS.update}(s)`);
     } catch (err) {
       flash(`Failed to run ${name}: ${err.message}`);
     }
@@ -166,14 +167,14 @@ export default function Settings() {
             className="btn btn-sm"
             style={{ marginLeft: "auto", gap: 4 }}
             onClick={() => setShowConcepts(true)}
-            title="Refresher on pupdates / tasks / agents / insights / learnings"
+            title={`Refresher on ${NOUNS.updates} / tasks / agents / insights / learnings`}
           >
             <BookOpen size={10} /> Concepts
           </button>
         </div>
         <div className="collapsible-body">
           <div className="integration-section">
-            <div className="setup-hint">How Maiko addresses you in briefs and greetings.</div>
+            <div className="setup-hint">How {HOST_NAME} addresses you in briefs and greetings.</div>
             <div className="integration-fields">
               <label>
                 Name

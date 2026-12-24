@@ -880,8 +880,8 @@ def _placeholder_overview():
     renders this without crashing while the first real generation
     catches up on a daemon thread."""
     return {
-        "greeting": "Hi 🐾",
-        "summary": "Maiko is preparing your overview — refresh in a minute.",
+        "greeting": "Hello",
+        "summary": "Preparing your overview. Refresh in a minute.",
         "focus": [],
         "needs": [],
         "alive": "",

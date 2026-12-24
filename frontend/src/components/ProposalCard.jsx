@@ -8,6 +8,7 @@ import CardAvatar from "./CardAvatar";
 // page, etc.) — pull in the card styles here so callers don't
 // have to remember to import cards.css separately.
 import "../pages/cards.css";
+import { APP_NAME } from "../copy";
 
 /**
  * Proposal card — renders agent_proposal Memos (new) and legacy
@@ -136,7 +137,7 @@ export default function ProposalCard({ proposal, profile, onAction }) {
       {fromAgentId && <div className="proposal-from">Proposed by {fromAgentName}</div>}
       {isGoalProposal && (
         <div className="proposal-from">
-          This becomes a standing goal — Maiko keeps watching the condition.
+          This becomes a standing goal. {APP_NAME} keeps watching the condition.
         </div>
       )}
       {proposal.body && <div className="proposal-reasoning">{proposal.body}</div>}

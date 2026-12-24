@@ -6,6 +6,7 @@ import { applyCustomTheme, clearCustomTheme, hydrateCachedCustomTheme } from "..
 import SystemHealth from "./SystemHealth";
 import "./Sidebar.css";
 import "./ShutdownModal.css";
+import { APP_NAME, NOUNS } from "../copy";
 
 // Nav icons come from the Maiko pixel-art set (icons/index.jsx) — paw
 // for the Pack, scroll for Tasks, etc. The rest of the topbar (gear,
@@ -14,9 +15,9 @@ import "./ShutdownModal.css";
 const NAV_ITEMS = [
   { to: "/", icon: Hearth, label: "Home", end: true },
   { to: "/tasks", icon: ListTodo, label: "Tasks" },
-  { to: "/agents", icon: Paw, label: "Pack" },
-  { to: "/knowledge", icon: SpellBook, label: "Lore" },
-  { to: "/automations", icon: Crystal, label: "Workshop" },
+  { to: "/agents", icon: Paw, label: NOUNS.crew },
+  { to: "/knowledge", icon: SpellBook, label: NOUNS.knowledge },
+  { to: "/automations", icon: Crystal, label: NOUNS.workshop },
 ];
 
 // Built-in theme palette. Each entry's `group` controls dropdown
@@ -27,7 +28,7 @@ const NAV_ITEMS = [
 const THEMES = [
   { id: "auto", label: "Auto", emoji: "🔄", group: "auto" },
   // Night — cosmic, bioluminescent, magical
-  { id: "dark", label: "Cosmic Nighttime", emoji: "🌙", group: "night" },
+  { id: "dark", label: "Night", emoji: "🌙", group: "night" },
   { id: "bioluminescent", label: "Bioluminescent", emoji: "🟢", group: "night" },
   // Twilight — coral horizon over deep indigo
   { id: "sunset", label: "Twilight", emoji: "🌇", group: "twilight" },
@@ -116,10 +117,9 @@ export default function Sidebar({ onOpenShutdown }) {
       <div className="topbar">
         <div className="topbar-left">
           <NavLink to="/" className="topbar-logo">
-            <img src="/icon.svg" alt="Maiko" className="topbar-icon" />
+            <img src="/icon.svg" alt={APP_NAME} className="topbar-icon" />
             <div className="topbar-logo-text">
-              <span className="topbar-planet">PLANET</span>
-              <span className="topbar-maiko">MAIKO</span>
+              <span className="topbar-maiko">{APP_NAME.toUpperCase()}</span>
             </div>
           </NavLink>
 

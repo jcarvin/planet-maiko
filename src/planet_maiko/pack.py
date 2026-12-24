@@ -366,7 +366,7 @@ def _friendly_confirmation(profile, task, role, launch_status, reasoning):
     """The one-line "on it" message shown under the input. Warm,
     specific, names the agent. If the task needs a manual launch,
     that's said out loud so the user knows what to do next."""
-    name = profile.display_name or "The pack"
+    name = profile.display_name or "An agent"
 
     if role == "coding":
         head = f"{name} has this queued — hit Launch on the task when you're ready."
@@ -427,7 +427,7 @@ def announce(message: str) -> dict:
         user_name = "the user"
 
     wake_prompt = (
-        f"Pack-wide announcement from {user_name} (this went to every "
+        f"Announcement from {user_name} (this went to every "
         f"active agent, not just you):\n\n{msg}\n\n"
         "Acknowledge in one line if it's relevant to what you're doing, "
         "otherwise just take it into account and keep working."

@@ -4,6 +4,7 @@ import {
   GitBranch, Bot, Rocket, PawPrint, Zap,
 } from "@icons";
 import { api } from "../api/client";
+import { APP_NAME, HOST_NAME, NOUNS } from "../copy";
 
 const TOTAL_STEPS = 11;
 
@@ -133,12 +134,11 @@ export default function SetupWizard({ onComplete }) {
         {/* Step 0: Welcome */}
         {step === 0 && (
           <div className="setup-step setup-step-centered">
-            <img src="/sprites/maiko-greeting.png" alt="Maiko" className="setup-maiko-icon" />
-            <h1>Welcome to Planet Maiko</h1>
-            <p className="setup-sub"><em>Strange agents, strange world.</em></p>
-            <p className="setup-sub">A quiet companion for your engineering work. Maiko watches your PRs, holds the messy in-flight things, and runs small coding agents in their own worktrees so they never trample what you're doing.</p>
+            <img src="/sprites/maiko-greeting.png" alt={HOST_NAME} className="setup-maiko-icon" />
+            <h1>Welcome to {APP_NAME}</h1>
+            <p className="setup-sub">A local dashboard for your engineering work. It watches your PRs and alerts, keeps track of in-flight work, and runs coding agents in their own worktrees so they stay out of your way.</p>
             <button className="btn btn-primary" onClick={() => setStep(1)} style={{ marginTop: 16 }}>
-              <Rocket size={14} /> Come in
+              <Rocket size={14} /> Get started
             </button>
           </div>
         )}
@@ -148,7 +148,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step">
             <div className="setup-step-icon"><PawPrint size={28} /></div>
             <h3>What should I call you?</h3>
-            <p>Maiko uses this name in the home greeting and the daily overview. First name or nickname is fine.</p>
+            <p>Used in the Home greeting and the daily overview. A first name or nickname is fine.</p>
             <input
               type="text"
               value={name}
@@ -169,7 +169,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step">
             <div className="setup-step-icon"><GitBranch size={28} /></div>
             <h3>Hook into GitHub</h3>
-            <p>Drop your GitHub username so Maiko can see your PRs and reviews. You'll need <code>gh auth login</code> set up first.</p>
+            <p>Your GitHub username, so {APP_NAME} can see your PRs and reviews. You'll need <code>gh auth login</code> set up first.</p>
             <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="your-github-username" />
             <div className="setup-actions">
               <button className="setup-skip" onClick={() => setStep(4)}>Skip</button>
@@ -183,7 +183,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step">
             <div className="setup-step-icon"><FolderOpen size={28} /></div>
             <h3>Which repos to watch</h3>
-            <p>Auto-discover from your recent activity, or type them in. Coding agents make their own worktrees off your local clones, so Maiko needs to know where the clones live on disk.</p>
+            <p>Auto-discover from your recent activity, or type them in. Coding agents make their own worktrees off your local clones, so {APP_NAME} needs to know where the clones live on disk.</p>
             <button className="btn btn-discover" onClick={handleDiscoverRepos} disabled={discovering}>
               {discovering ? "Discovering..." : "Auto-Discover Repos"}
             </button>
@@ -211,7 +211,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step">
             <div className="setup-step-icon"><Brain size={28} /></div>
             <h3>Local rule retrieval</h3>
-            <p>Maiko can embed your learned rules locally so agents pull only the ones relevant to what they're doing, instead of stuffing every rule into every prompt. It runs entirely on your machine, no API cost. This is a big part of how Maiko stays sharp without drowning agents.</p>
+            <p>{APP_NAME} can embed your learned rules locally so agents pull only the ones relevant to their work, instead of every rule in every prompt. It runs on your machine with no API cost.</p>
             {ragStatus === null && (
               <p className="setup-detail">Checking if it's available…</p>
             )}
@@ -231,9 +231,9 @@ export default function SetupWizard({ onComplete }) {
               <div className="setup-hint-warn">
                 <div>Not installed yet.</div>
                 <div className="setup-hint-warn-sub">
-                  One-time setup: from your planet-maiko clone, run{" "}
+                  One-time setup: from your clone of this repo, run{" "}
                   <code>pip install -e ".[rag]"</code> (pulls ~2GB of ML
-                  deps), then restart with <code>maiko up</code>. Maiko
+                  deps), then restart with <code>maiko up</code>. {APP_NAME}
                   runs fine without it; you can enable it later from the
                   Knowledge page.
                 </div>
@@ -251,7 +251,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step">
             <div className="setup-step-icon"><MapPin size={28} /></div>
             <h3>Where are you?</h3>
-            <p>For live weather on your dashboard. Clouds drift across the page when it's overcast, rain falls when it's stormy, stars come out at night.</p>
+            <p>Used for local weather on the dashboard.</p>
             <div className="setup-location-row">
               <input
                 type="text"
@@ -273,9 +273,9 @@ export default function SetupWizard({ onComplete }) {
         {step === 6 && (
           <div className="setup-step setup-step-centered">
             <div className="setup-step-icon tour-icon"><HomeIcon size={36} /></div>
-            <h3>Home is where the memos land</h3>
-            <p>PR pings, calendar events, agent updates, things waiting on you — they all surface as memos on Home. The overview pane up top is Maiko's narrative for the day; the feed below is everything else.</p>
-            <p className="setup-detail">Click any memo to act on it. Dismiss the ones that don't need you, or ask Maiko to look into something with the floating Ask box.</p>
+            <h3>Home</h3>
+            <p>PR pings, calendar events, agent updates, things waiting on you — they all surface as memos on Home. The overview at the top summarizes your day; the feed below has everything else.</p>
+            <p className="setup-detail">Click any memo to act on it. Dismiss the ones that don't need you, or use {NOUNS.askHost} to look into something.</p>
             <div className="setup-actions">
               <button className="setup-skip" onClick={finishSetup}>Skip Tour</button>
               <button className="btn btn-primary" onClick={() => setStep(7)}>Next</button>
@@ -287,9 +287,9 @@ export default function SetupWizard({ onComplete }) {
         {step === 7 && (
           <div className="setup-step setup-step-centered">
             <div className="setup-step-icon tour-icon"><Bot size={36} /></div>
-            <h3>Meet the Pack</h3>
-            <p>Your agents are pups with personalities. Each one runs in its own isolated git worktree off your local clones, so they never trample what you're working on.</p>
-            <p className="setup-detail">Stop one mid-flight and its worktree sticks around — revive it from the Pack page and it picks up where it left off.</p>
+            <h3>Your {NOUNS.crew}</h3>
+            <p>Your agents each have a name and a role. Each one runs in its own git worktree off your local clones, so it never touches what you're working on.</p>
+            <p className="setup-detail">If you stop one partway through, its worktree is kept. Resume it from the {NOUNS.crew} page and it picks up where it left off.</p>
             <div className="setup-actions">
               <button className="setup-skip" onClick={finishSetup}>Skip Tour</button>
               <button className="btn btn-primary" onClick={() => setStep(8)}>Next</button>
@@ -302,7 +302,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step setup-step-centered">
             <div className="setup-step-icon tour-icon"><Brain size={36} /></div>
             <h3>Knowledge</h3>
-            <p>Maiko reads your team's PR review comments and notices the patterns — things you tend to flag, conventions you keep correcting. Approved patterns get pulled in when an agent reviews a PR, so the feedback aligns with your team's style.</p>
+            <p>{APP_NAME} reads your team's PR review comments and finds the patterns — things you tend to flag, conventions you keep correcting. Approved patterns get pulled in when an agent reviews a PR, so the feedback aligns with your team's style.</p>
             <p className="setup-detail">Visit <strong>Knowledge</strong> and run <strong>Backfill from PRs</strong> to scan your history. Approve the ones that match your team; the rest stays out of the way.</p>
             <div className="setup-actions">
               <button className="setup-skip" onClick={finishSetup}>Skip Tour</button>
@@ -316,7 +316,7 @@ export default function SetupWizard({ onComplete }) {
           <div className="setup-step setup-step-centered">
             <div className="setup-step-icon tour-icon"><Zap size={36} /></div>
             <h3>Automations</h3>
-            <p>Small when→then rules that let Maiko handle the boring stuff. "When a PR I'm tagged on goes stale, leave me a memo." "When a coding agent finishes, ping me in chat."</p>
+            <p>Small when→then rules for routine work. "When a PR I'm tagged on goes stale, leave me a memo." "When a coding agent finishes, ping me in chat."</p>
             <p className="setup-detail">A handful of defaults ship pre-wired — open <strong>Automations</strong> to tweak them or write your own. The same page is where <strong>Specialties</strong> live: pre-built playbooks an agent can follow for specific kinds of work (triage, analysis, brainstorming).</p>
             <div className="setup-actions">
               <button className="setup-skip" onClick={finishSetup}>Skip Tour</button>
@@ -331,23 +331,23 @@ export default function SetupWizard({ onComplete }) {
             <div className="setup-step-icon tour-icon">
               <img
                 src="/sprites/maiko-walk-smile.png"
-                alt="Maiko walking and smiling"
+                alt=""
                 width={96}
                 className="setup-welcome-sprite"
               />
             </div>
-            <h3>You're settled in</h3>
-            <p>A few places to wander next:</p>
+            <h3>You're set up</h3>
+            <p>A few things to try next:</p>
             <ul className="setup-checklist">
               <li><strong>Connect integrations</strong> — Linear, Calendar, and others live under Settings.</li>
-              <li><strong>Backfill from PRs</strong> — head to Knowledge so Maiko can read your team's review style.</li>
-              <li><strong>Spawn an agent</strong> — visit the Pack and click New Agent. Assign it a task from the Tasks page.</li>
+              <li><strong>Backfill from PRs</strong> — open Knowledge so {APP_NAME} can learn your team's review style.</li>
+              <li><strong>Spawn an agent</strong> — open {NOUNS.crew} and click New Agent. Assign it a task from the Tasks page.</li>
               <li><strong>Pick a theme</strong> — open the palette in the topbar (gear menu) or build your own under Themes.</li>
-              <li><strong>Gather the pack at the campfire</strong> — Pack → Pack Insights kicks off the end-of-day gathering where agents share what they noticed.</li>
-              <li><strong>Settle in for the night</strong> — the power button in the topbar tidies up the day's pupdates, stale worktrees, and dismissed memos.</li>
+              <li><strong>Run a {NOUNS.retro}</strong> — {NOUNS.knowledge} → {NOUNS.retro} asks active agents what they noticed today.</li>
+              <li><strong>Shut down</strong> — the power button in the topbar cleans up old {NOUNS.updates}, stale worktrees, and dismissed memos.</li>
             </ul>
             <button className="btn btn-primary" onClick={finishSetup} style={{ marginTop: 16 }}>
-              <Rocket size={14} /> Let's go
+              <Rocket size={14} /> Done
             </button>
           </div>
         )}

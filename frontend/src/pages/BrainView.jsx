@@ -18,6 +18,7 @@ import "./Knowledge.css";
 import AgentsInsightsTab from "../components/agents/AgentsInsightsTab";
 import LearningProvenance from "./brain/LearningProvenance";
 import TeamRulesSection from "../components/settings/TeamRulesSection";
+import { APP_NAME, NOUNS } from "../copy";
 
 const CATEGORY_ICONS = {
   null_safety: Shield, error_handling: Shield, performance: Clock,
@@ -365,7 +366,7 @@ export default function BrainView() {
             <button className="page-tab" onClick={() => setTab("unsynthesized")}>
               Unsynthesized {rawSignalsTotal > 0 && <span className="tab-badge">{rawSignalsTotal}</span>}
             </button>
-            <button className="page-tab active" onClick={() => setTab("insights")}>Pack Insights</button>
+            <button className="page-tab active" onClick={() => setTab("insights")}>{NOUNS.retro}</button>
           </div>
           <AgentsInsightsTab />
         </div>
@@ -407,7 +408,7 @@ export default function BrainView() {
             className={`page-tab ${tab === "insights" ? "active" : ""}`}
             onClick={() => setTab("insights")}
           >
-            Pack Insights
+            {NOUNS.retro}
           </button>
           <div style={{ marginLeft: "auto" }}>
             <TeamRulesSection />
@@ -458,7 +459,7 @@ export default function BrainView() {
             }
             const ragSetupMessage = (
               "RAG (rule retrieval) needs the local embedding model.\n\n" +
-              "From your planet-maiko clone, run:\n" +
+              "From your clone of this repo, run:\n" +
               "   pip install -e \".[rag]\"\n\n" +
               "Then restart with `maiko up`.\n\n" +
               "Free, runs on CPU, no API key. ~2GB on first install " +
@@ -573,7 +574,7 @@ export default function BrainView() {
             )}
           </button>
           <InfoButton title={<><Brain size={16} /> Knowledge Pool</>}>
-            <p>The Knowledge Pool is Planet Maiko's collective memory — coding patterns and rules learned from your team's PR reviews, agent feedback, and manual input.</p>
+            <p>The {NOUNS.knowledgePool} is {APP_NAME}'s shared memory: coding patterns and rules learned from your team's PR reviews, agent feedback, and manual input.</p>
             <h4>How learnings are created</h4>
             <ol>
               <li><strong>Signals</strong> — PR review comments, agent session feedback, and manual input create raw signals.</li>
@@ -840,7 +841,7 @@ export default function BrainView() {
             setConfirmingBackfill(false);
             setShowBackfillModal(false);
             setBackfilling(true);
-            showToast("Backfill started 🐾", "normal");
+            showToast("Backfill started", "normal");
           } catch (err) {
             showToast("Backfill failed to start: " + err.message, "high");
           }

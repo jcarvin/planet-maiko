@@ -9,12 +9,13 @@ Commands: report, task, inbox, reply, feedback, sleep, wake.
 
 import sys
 import time
+from planet_maiko.copy import APP_NAME
 
 from planet_maiko.cli._helpers import api_request, detect_task_id
 
 
 def cmd_report(args):
-    """Report a status message to Planet Maiko."""
+    """Report a status message to the dashboard."""
     task_id = args.task or detect_task_id()
     tags = [task_id] if task_id else []
 
@@ -73,7 +74,7 @@ def cmd_task(args):
 
 
 def cmd_inbox(args):
-    """Check for messages from Planet Maiko."""
+    """Check for messages from the dashboard."""
     task_id = args.task or detect_task_id()
     if not task_id:
         print("Error: No task ID provided and could not detect from TASK.md", file=sys.stderr)
@@ -390,7 +391,7 @@ def cmd_wake(args):
 def register(subparsers):
     """Register agent communication subcommands."""
     # maiko report
-    p = subparsers.add_parser("report", help="Report status to Planet Maiko")
+    p = subparsers.add_parser("report", help=f"Report status to {APP_NAME}")
     p.add_argument("message", help="Status message")
     p.add_argument("--body", help="Detailed body text")
     p.add_argument("--job", "--task", dest="task", help="Job ID (auto-detected from TASK.md if omitted; --task accepted for back-compat)")
@@ -403,7 +404,7 @@ def register(subparsers):
     # they actually surface; otherwise they get filtered out alongside
     # the tool spam and the dashboard shows the prepare-time "Agent
     # ready: ..." pupdate as the most recent non-noise message.
-    p.add_argument("--type", default="agent_status", help="Pupdate type")
+    p.add_argument("--type", default="agent_status", help="Update type")
     p.set_defaults(func=cmd_report)
 
     # maiko task
@@ -414,13 +415,13 @@ def register(subparsers):
     p.set_defaults(func=cmd_task)
 
     # maiko inbox
-    p = subparsers.add_parser("inbox", help="Check for messages from Planet Maiko")
+    p = subparsers.add_parser("inbox", help=f"Check for messages from {APP_NAME}")
     p.add_argument("--job", "--task", dest="task", help="Job ID (auto-detected if omitted; --task accepted for back-compat)")
     p.add_argument("--all", action="store_true", help="Show all messages, not just unread")
     p.set_defaults(func=cmd_inbox)
 
     # maiko reply
-    p = subparsers.add_parser("reply", help="Send a message back to Planet Maiko")
+    p = subparsers.add_parser("reply", help=f"Send a message back to {APP_NAME}")
     p.add_argument("message", help="Reply message")
     p.add_argument("--job", "--task", dest="task", help="Job ID (auto-detected from MAIKO_JOB_ID env or TASK.md if omitted; --task accepted for back-compat)")
     p.add_argument(
@@ -456,7 +457,7 @@ def register(subparsers):
     p.set_defaults(func=cmd_request_changes)
 
     # maiko session-report — link CLAUDE_SESSION_ID to the AgentJob
-    p = subparsers.add_parser("session-report", help="Report the agent's session ID to Maiko (replaces the MCP startup ping)")
+    p = subparsers.add_parser("session-report", help=f"Report the agent's session ID to {APP_NAME} (replaces the MCP startup ping)")
     p.add_argument("--session-id", help="Session ID (defaults to $CLAUDE_SESSION_ID)")
     p.add_argument("--job", "--task", dest="task", help="Job ID (auto-detected from MAIKO_JOB_ID env or TASK.md if omitted)")
     p.set_defaults(func=cmd_session_report)

@@ -5,6 +5,7 @@ import { showToast } from "./Toast";
 import ModalPortal from "./ModalPortal";
 import { relativeTime } from "../utils/dates";
 import "./QueueModal.css";
+import { NOUNS } from "../copy";
 
 /**
  * Modal view of pupdates waiting for the brain cycle to route them.
@@ -42,7 +43,7 @@ export default function QueueModal({ onClose }) {
   const handleCycle = async () => {
     if (cycling) return;
     setCycling(true);
-    showToast("Brain's thinking...", "normal");
+    showToast("Running a cycle…", "normal");
     try {
       await api.runBrainCycle();
       showToast("Queue drained as much as it could", "normal");
@@ -67,7 +68,7 @@ export default function QueueModal({ onClose }) {
       <div className="queue-modal" onClick={(e) => e.stopPropagation()}>
         <div className="queue-modal-header">
           <div className="queue-modal-title">
-            <Inbox size={13} /> Unprocessed pupdates
+            <Inbox size={13} /> Unprocessed {NOUNS.updates}
             {pupdates.length > 0 && <span className="queue-modal-count">{pupdates.length}</span>}
           </div>
           <div className="queue-modal-actions">
@@ -91,7 +92,7 @@ export default function QueueModal({ onClose }) {
           ) : pupdates.length === 0 ? (
             <div className="queue-modal-empty">
               <Inbox size={32} />
-              <div>Queue's empty — brain's caught up.</div>
+              <div>The queue is empty.</div>
             </div>
           ) : (
             sourceKeys.map((src) => (

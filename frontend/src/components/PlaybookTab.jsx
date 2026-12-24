@@ -7,6 +7,7 @@ import {
   ChevronDown, ChevronRight,
 } from "@icons";
 import "./PlaybookTab.css";
+import { NOUNS } from "../copy";
 
 /**
  * Playbook tab: tribal / operational knowledge scoped per repo.
@@ -220,11 +221,11 @@ export default function PlaybookTab({ onCountsChange }) {
               ? "No pending insights"
               : filter === "active"
                 ? "No active insights yet"
-                : "Playbook's waiting for notes"}
+                : "No notes in the playbook yet"}
           </div>
           <div className="empty-sub">
             {filter === "pending"
-              ? "Agents drop notes here during the gathering. Run a gather from the campfire above and they'll appear."
+              ? `Agents add notes here during a ${NOUNS.retro.toLowerCase()}. Start one above and they'll appear.`
               : "Agents jot down tribal knowledge here — \"this service expects a trailing slash,\" \"legal wants session tokens hashed.\" Anything approved gets injected into future agent sessions."}
           </div>
         </div>

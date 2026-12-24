@@ -1,6 +1,7 @@
 """Format the sign-off agents append to external-facing messages
 (PR descriptions, PR comments, etc.) so reviewers know the post is
 from an agent rather than the human owner.
+from planet_maiko.copy import APP_NAME
 
 Internal Maiko messages (pupdates, in-app chat, agent outbox) are
 never signed — only text the agent is about to post to an external
@@ -11,7 +12,6 @@ from planet_maiko.database import db
 from planet_maiko.models.agent_profile import AgentProfile
 
 
-PLANET_EMOJI = "🪐"
 
 
 def _resolve_profile(profile_or_id):
@@ -36,7 +36,7 @@ def format_agent_signature(profile_or_id):
     name = (profile.display_name or "").strip()
     if not name:
         return None
-    return f"— from agent {name}, resident of Planet Maiko {PLANET_EMOJI}"
+    return f"— from agent {name}, via {APP_NAME}"
 
 
 def format_agent_identity(profile_or_id):

@@ -8,6 +8,7 @@ import { Brain, Sun, Video, RadarSweep } from "@icons";
 import { showToast } from "../components/Toast";
 import FooterPendingPopover from "../components/FooterPendingPopover";
 import "./Home.css";
+import { NOUNS } from "../copy";
 
 // Home polls sidebar data (scene, brain status, calendar, task stats).
 // The OverviewPane fetches its own data from /api/home/overview, so
@@ -184,7 +185,7 @@ export default function Home() {
                 className="brain-widget-cycle-btn"
                 onClick={triggerCycle}
                 disabled={cycling}
-                title="Run a brain cycle now (route tasks, process pupdates, etc.)"
+                title={`Run a brain cycle now (route tasks, process ${NOUNS.updates}, etc.)`}
               >
                 <RadarSweep size={10} className={cycling ? "spin" : ""} />
                 {cycling ? " running…" : " cycle now"}

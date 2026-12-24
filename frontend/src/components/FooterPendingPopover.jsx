@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "@icons";
 import QueueModal from "./QueueModal";
+import { NOUNS } from "../copy";
 
 
 /**
@@ -54,7 +55,7 @@ export default function FooterPendingPopover({ pending, onClose }) {
         <button className="footer-pending-row" onClick={() => setShowQueue(true)}>
           <span className="footer-pending-count">{pupdates}</span>
           <div className="footer-pending-text">
-            <div className="footer-pending-label">Unprocessed pupdates</div>
+            <div className="footer-pending-label">Unprocessed {NOUNS.updates}</div>
             <div className="footer-pending-hint">
               Waiting for brain-cycle triage (rules + LLM). Usually drains in
               under a cycle — click to peek or run one now.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Sparkles } from "@icons";
 import { api } from "../../api/client";
+import { APP_NAME } from "../../copy";
 
 /**
  * Token-usage audit section in Settings. Surfaces today's spend on
@@ -50,7 +51,7 @@ export default function UsageSection() {
       </div>
       <div className="collapsible-body">
         <div className="setup-hint">
-          Maiko's own LLM calls only (home overview, chat, pack router,
+          {APP_NAME}'s own LLM calls only (home overview, chat, agent router,
           learning synthesis). Agent-session burn is billed against
           your interactive Claude Code session and lives in Anthropic's
           logs, not here.

@@ -118,7 +118,7 @@ export default function AgentTypesTab() {
           onSaved={(action) => {
             setCreating(false);
             setEditing(null);
-            showToast(action === "created" ? "New role added 🐾" : "Role updated", "normal");
+            showToast(action === "created" ? "Role added" : "Role updated", "normal");
           }}
         />
       )}

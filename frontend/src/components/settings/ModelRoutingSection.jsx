@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "@icons";
+import { APP_NAME, NOUNS } from "../../copy";
 
 // Each row picks a runtime (which agent runtime executes the task),
 // a model (what the runtime asks for — Claude tier vs Ollama model
@@ -10,10 +11,10 @@ import { ChevronDown, ChevronRight } from "@icons";
 // Anthropic credit; everything else inherits the user's default.
 const ROUTING_RULES = [
   // Cheap internal work
-  { key: "triage", label: "Triage (pupdate classification)", tier: "haiku", effort: "low", runtime: "" },
+  { key: "triage", label: `Triage (${NOUNS.update} classification)`, tier: "haiku", effort: "low", runtime: "" },
   { key: "classify", label: "Signal / learning classification", tier: "haiku", effort: "low", runtime: "" },
   { key: "agent_bio", label: "Agent bio generation", tier: "haiku", effort: "low", runtime: "ollama" },
-  { key: "chat", label: "Ask Maiko (chat box)", tier: "sonnet", effort: "low", runtime: "" },
+  { key: "chat", label: `${NOUNS.askHost} (chat box)`, tier: "sonnet", effort: "low", runtime: "" },
 
   // Skills — the default plus specific skills users can tune individually
   { key: "skill", label: "Skills (default)", tier: "sonnet", effort: "medium", runtime: "" },
@@ -107,7 +108,7 @@ export default function ModelRoutingSection({ config, setConfig, updateField }) 
           <div className="integration-section">
             <div className="setup-hint">
               Pick the runtime, model, and reasoning effort for each kind of work.
-              Internal stuff (scene, bios, overview) defaults to Ollama so Maiko
+              Internal stuff (scene, bios, overview) defaults to Ollama so {APP_NAME}
               doesn't burn Anthropic credit on prose. Coding / review agents stay
               on Claude. Empty runtime means "use whatever brain.runtime is."
             </div>

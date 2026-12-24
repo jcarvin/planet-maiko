@@ -215,9 +215,9 @@ def stop_active_agents():
     route them correctly.
     """
     body = (
-        "Maiko is settling the pack in for the night. If you're "
+        "The dashboard is shutting down for the day. If you're "
         "mid-task, wrap up the current step and exit cleanly; "
-        "otherwise just rest. Your session and worktree will be "
+        "otherwise stay idle. Your session and worktree will be "
         "here tomorrow if the user resumes."
     )
 

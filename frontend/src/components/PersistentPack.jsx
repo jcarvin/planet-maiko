@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { Plus } from "@icons";
 import CardAvatar from "./CardAvatar";
 import "./PersistentPack.css";
+import { HOST_NAME } from "../copy";
 
 const POLL_MS = 15_000;
 const VISITS_KEY = "maiko-pack-visits";
@@ -209,7 +210,7 @@ export default function PersistentPack() {
         type="button"
         className="persistent-pack-villager persistent-pack-maiko"
         onClick={() => navigate("/maiko")}
-        aria-label="Maiko, the controller"
+        aria-label={`${HOST_NAME}, the controller`}
       >
         <span className="persistent-pack-avatar-wrap persistent-pack-maiko-wrap">
           {/* Drops a real Maiko sprite (photo or pixel-art portrait) at
@@ -225,8 +226,8 @@ export default function PersistentPack() {
           />
         </span>
         <span className="persistent-pack-bubble" role="tooltip">
-          <span className="persistent-pack-bubble-name">Maiko</span>
-          <span className="persistent-pack-bubble-title">she sees the pack</span>
+          <span className="persistent-pack-bubble-name">{HOST_NAME}</span>
+          <span className="persistent-pack-bubble-title">Chat about your agents and work</span>
         </span>
       </button>
       {activity.length > 0 && (
@@ -293,7 +294,7 @@ export default function PersistentPack() {
         </span>
         <span className="persistent-pack-bubble" role="tooltip">
           <span className="persistent-pack-bubble-name">Launch an agent</span>
-          <span className="persistent-pack-bubble-title">Pick agent + prompt. Cmd/Ctrl+K too.</span>
+          <span className="persistent-pack-bubble-title">Pick an agent and a prompt (Cmd/Ctrl+K).</span>
         </span>
       </button>
     </div>

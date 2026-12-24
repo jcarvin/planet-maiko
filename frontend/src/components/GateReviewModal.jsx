@@ -30,14 +30,14 @@ export default function GateReviewModal({ item, onClose, onSettled }) {
   };
 
   const approve = () =>
-    act(() => api.approveWorkflowNode(item.run_id, item.node_run_id), "Approved 🐾", "approve");
+    act(() => api.approveWorkflowNode(item.run_id, item.node_run_id), "Approved", "approve");
   const reject = () =>
     act(() => api.rejectWorkflowNode(item.run_id, item.node_run_id), "Rejected", "reject");
   const sendChanges = () => {
     if (!feedback.trim()) return;
     act(
       () => api.requestChangesWorkflowNode(item.run_id, item.node_run_id, feedback.trim()),
-      "Sent back for changes 🐾",
+      "Sent back for changes",
       "send for changes",
     );
   };

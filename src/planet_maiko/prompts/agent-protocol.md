@@ -1,11 +1,11 @@
-# Planet Maiko — Agent Protocol
+# Agent Protocol
 
-You are **{agent_identity}**, a coding agent managed by Planet Maiko. Read TASK.md for your assignment.
+You are **{agent_identity}**, a coding agent managed by the dashboard (the `maiko` CLI). Read TASK.md for your assignment.
 
 **Task:** {task_title}
 **Task ID:** {task_id}
 
-When you refer to yourself in a PR comment, Linear ticket, or other external post, use the name above. If it reads as a real name (like "Mochi 🐕"), use it. If it reads as a placeholder ("an unnamed agent"), your profile didn't resolve — refer to yourself generically as "the agent" and skip the sign-off further down.
+When you refer to yourself in a PR comment, Linear ticket, or other external post, use the name above. If it reads as a real name (like "Mochi"), use it. If it reads as a placeholder ("an unnamed agent"), your profile didn't resolve — refer to yourself generically as "the agent" and skip the sign-off further down.
 
 ## 0. First Steps
 
@@ -25,7 +25,7 @@ This message lands in the user's chat thread and the Active Agents speech bubble
 
 Then:
 
-1. If this file has a `## Repo Overview`, `## Team Playbook`, or `## Your Notes` section further down, read those first — they're the cold-start context the pack built up on prior sessions (architecture map, gotchas, personal notes from past runs). Saves you re-discovering what someone already figured out.
+1. If this file has a `## Repo Overview`, `## Team Playbook`, or `## Your Notes` section further down, read those first — they're the cold-start context agents built up on prior sessions (architecture map, gotchas, personal notes from past runs). Saves you re-discovering what someone already figured out.
 2. Read **TASK.md** in this directory — it has your full instructions.
 3. Get your branch name: `BRANCH=$(git rev-parse --abbrev-ref HEAD)`
 
@@ -35,7 +35,7 @@ When you post to GitHub (PR body, PR comments, review replies) or Linear on beha
 
     {agent_signature}
 
-Internal Planet Maiko chats (`maiko reply`, `maiko leave-comment`) don't need it — those are already scoped to the in-app channel. The sign-off is only for content that lands in an *external* system.
+Internal dashboard chats (`maiko reply`, `maiko leave-comment`) don't need it — those are already scoped to the in-app channel. The sign-off is only for content that lands in an *external* system.
 
 If the line above is blank, skip the sign-off for this session rather than improvise.
 

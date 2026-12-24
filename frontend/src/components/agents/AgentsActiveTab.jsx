@@ -31,10 +31,10 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
   const triggerCycle = async () => {
     if (triggeringCycle) return;
     setTriggeringCycle(true);
-    showToast("Brain's thinking...", "normal");
+    showToast("Running a cycle…", "normal");
     try {
       await api.runBrainCycle();
-      showToast("All caught up — refreshing 🌱", "normal");
+      showToast("Cycle done", "normal");
       onRefresh?.();
     } catch (err) {
       showToast(err.message || "Cycle failed", "high");
@@ -175,7 +175,7 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
     if (path) {
       try {
         await api.openTerminal(path, a.task_id, a.branch);
-        showToast("On the way...", "normal");
+        showToast("Opening…", "normal");
       } catch (err) {
         showToast("Couldn't open the terminal", "high");
       }
@@ -237,7 +237,7 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
       // what they're looking at so "is it safe to close?" is obvious.
       const mode = res?.mode;
       if (mode === "tail-busy") {
-        showToast("Agent's working — opened a read-only log view. Close anytime 🐾", "normal");
+        showToast("Agent is working. Opened a read-only log view.", "normal");
       } else if (mode === "resume") {
         showToast("Chatting with the agent. Close the terminal anytime — the agent keeps running.", "normal");
       } else if (mode === "tmux") {
@@ -263,10 +263,9 @@ export default function AgentsActiveTab({ agents, activity, conflicts, profiles,
     <div className="agents-active-main">
         {dormantAgents.length === 0 && activity.length === 0 && queuedJobs.length === 0 && failedJobs.length === 0 ? (
           <div className="empty-state">
-            <span style={{ fontSize: 48 }}>🐾</span>
-            <div className="empty-title">Quiet right now</div>
+            <div className="empty-title">No active agents</div>
             <div className="empty-sub">
-              Nobody's on anything at the moment. Create a new agent, or
+              No agents are working right now. Create a new agent, or
               {" "}
               <button
                 className="btn-link"

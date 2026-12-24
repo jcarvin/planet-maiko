@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "@icons";
+import { HOST_NAME } from "../../copy";
 
 /**
  * Home Overview — user-configurable add-on for the rolling LLM
@@ -17,10 +18,10 @@ export default function HomeOverviewSection({ config, updateField }) {
       {open && (
         <div className="collapsible-body">
           <div className="setup-hint">
-            Maiko generates a warm daily overview for your Home page. You can give
-            her an optional add-on instruction — anything you want her to also do
-            when writing it. She has full tool access (Bash, WebFetch, your
-            configured MCP servers), so she can actually go do these things.
+            {HOST_NAME} writes a short daily overview for your Home page. You can add
+            an optional instruction for anything else it should do when writing
+            it. It has full tool access (Bash, WebFetch, your configured MCP
+            servers), so it can act on these instructions.
           </div>
           <label style={{ display: "block", marginTop: 12 }}>
             <div style={{ marginBottom: 6, fontSize: 12, color: "var(--text-muted)" }}>

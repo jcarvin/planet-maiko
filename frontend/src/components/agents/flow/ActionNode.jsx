@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Handle, Position, useReactFlow } from "@xyflow/react";
 import { X } from "@icons";
 import { useFlowOptions } from "./useFlowOptions";
+import { NOUNS } from "../../../copy";
 
 const SUBTYPES = [
   { value: "create_memo", label: "Create a memo" },
@@ -145,7 +146,7 @@ export default function ActionNode({ id, data }) {
         </>
       ) : subtype === "complete_linked_task" ? (
         <div className="flow-action-foot">
-          Closes the task(s) linked to the triggering pupdate’s PR.
+          Closes the task(s) linked to the triggering {NOUNS.update}’s PR.
         </div>
       ) : (
         titleField

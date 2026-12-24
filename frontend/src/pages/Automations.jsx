@@ -13,6 +13,7 @@ import InfoButton from "../components/InfoButton";
 import AgentTypesTab from "../components/agents/AgentTypesTab";
 import ModalPortal from "../components/ModalPortal";
 import "./Automations.css";
+import { APP_NAME, NOUNS } from "../copy";
 
 // Lazy: FlowsTab pulls in the React Flow editor, so its chunk only loads
 // when the Flows tab is opened.
@@ -77,7 +78,7 @@ export default function Automations() {
       description: editDesc,
       mcps: editMcps.split(",").map(s => s.trim()).filter(Boolean),
     });
-    showToast("Specialty updated! ✏️", "normal");
+    showToast("Specialty updated", "normal");
     setEditing(false);
     fetchSpecialties();
     const updated = await api.getSkill(selected.id);
@@ -87,7 +88,7 @@ export default function Automations() {
   const runSpecialty = async (name) => {
     setRunning(true);
     setResult(null);
-    showToast("Running specialty... 🐕", "normal");
+    showToast("Running specialty…", "normal");
     try {
       const pupdates = await api.getPupdates();
       const tasks = await api.getTasks();
@@ -116,7 +117,7 @@ export default function Automations() {
       const queued = res.status === "queued";
       showToast(
         queued
-          ? "Queued — the cycle will pick it up shortly 🐾"
+          ? "Queued. The next cycle will pick it up."
           : res.success
             ? "Specialty run complete"
             : "Specialty run had trouble",
@@ -198,7 +199,7 @@ export default function Automations() {
           <InfoButton title={<><GitBranch size={16} /> Flows</>}>
             <p>A flow is a pipeline of steps wired on a canvas: a trigger or a role's output drops into the next step's input. You build one by wiring nodes, and a wire only connects when the kinds match.</p>
             <h4>What you can wire</h4>
-            <p>Triggers (a pupdate arrives, or a schedule), roles (agents that do the work), actions (notify, create a task, run a skill, close a linked task), and approval gates.</p>
+            <p>Triggers (an {NOUNS.update} arrives, or a schedule), roles (agents that do the work), actions (notify, create a task, run a skill, close a linked task), and approval gates.</p>
           </InfoButton>
         )}
         <button
@@ -211,7 +212,7 @@ export default function Automations() {
         </button>
         {activeTab === "roles" && (
           <InfoButton title={<><SpellBook size={16} /> Agent Roles</>}>
-            <p>A role is the <em>kind</em> of agent you can spawn (Coder, Reviewer, and any you add here). It's the template behind each character on the Pack's Profiles tab, and the thing the New Agent picker chooses from.</p>
+            <p>A role is the <em>kind</em> of agent you can spawn (Coder, Reviewer, and any you add here). It's the template behind each agent on the {NOUNS.crew} Profiles tab, and the thing the New Agent picker chooses from.</p>
             <h4>What a role carries</h4>
             <ul>
               <li><strong>Protocol</strong>: how this kind of agent works, read at the start of every run.</li>
@@ -220,7 +221,7 @@ export default function Automations() {
               <li><strong>Model routing key</strong>: which Settings routing rule picks its model + effort.</li>
             </ul>
             <h4>Built-in vs custom</h4>
-            <p>The four built-ins ship with Maiko. Edit one and it keeps your changes (it stops auto-updating from then on). Custom roles are yours to add, edit, and remove.</p>
+            <p>The four built-ins ship with {APP_NAME}. Edit one and it keeps your changes (it stops auto-updating from then on). Custom roles are yours to add, edit, and remove.</p>
           </InfoButton>
         )}
         <button
@@ -246,7 +247,7 @@ export default function Automations() {
       {activeTab === "specialties" && (
       <div className="skills-section-header">
         <h3>Specialties</h3>
-        <p className="skills-section-sub">Role protocols agents adopt when doing a specific kind of work (analysis, triage, brainstorming). Run on-demand, on a cadence, or spawn a dedicated agent for a specialty from the Pack page. Running a specialty either uses an existing agent with that role or lazy-spawns one.</p>
+        <p className="skills-section-sub">Role protocols agents adopt when doing a specific kind of work (analysis, triage, brainstorming). Run on-demand, on a cadence, or spawn a dedicated agent for a specialty from the {NOUNS.crew} page. Running a specialty either uses an existing agent with that role or lazy-spawns one.</p>
         <button className="btn btn-primary" onClick={openCreate} style={{ marginLeft: "auto" }}>
           <Plus size={12} /> New Specialty
         </button>
@@ -365,7 +366,7 @@ export default function Automations() {
                     <button className="btn btn-primary" onClick={() => runSpecialty(selected.id)} disabled={running}>
                       {running ? <><Loader size={12} className="spin" /> Running...</> : <><Rocket size={12} /> Run</>}
                     </button>
-                    <button className="btn" onClick={() => { navigator.clipboard.writeText(selected.prompt); showToast("Prompt copied!", "normal"); }}>
+                    <button className="btn" onClick={() => { navigator.clipboard.writeText(selected.prompt); showToast("Prompt copied", "normal"); }}>
                       <Clipboard size={12} /> Copy Prompt
                     </button>
                   </div>
@@ -434,7 +435,7 @@ function AutomationsList() {
       <div className="skills-section-header">
         <h3><Compass size={14} style={{ verticalAlign: "middle" }} /> Automations</h3>
         <p className="skills-section-sub">
-          When / then rules that tell Maiko what to do without asking you every time. Tap an automation to edit, pause to silence without deleting.
+          When / then rules that tell {APP_NAME} what to do without asking you every time. Tap an automation to edit, pause to silence without deleting.
         </p>
         <button
           className="btn btn-sm btn-primary"
@@ -612,7 +613,7 @@ function describeCondition(trigger) {
       if (cfg.has_tag) parts.push(`tagged ${cfg.has_tag}`);
       if (cfg.title_contains) parts.push(`title contains "${cfg.title_contains}"`);
       if (cfg.within_minutes) parts.push(`within ${cfg.within_minutes}min`);
-      return parts.length ? `pupdate where ${parts.join(" AND ")}` : "any pupdate";
+      return parts.length ? `${NOUNS.update} where ${parts.join(" AND ")}` : `any ${NOUNS.update}`;
     }
     case "pupdate_chain": {
       const types = (cfg.types || []).join(" + ");
@@ -637,15 +638,15 @@ function describeAction(action) {
     }
     case "spawn_agent_job_from_pupdate": {
       const askNote = cfg.ask_first ? " (asks first)" : "";
-      return `spawn ${cfg.kind || "agent job"} from pupdate${askNote}`;
+      return `spawn ${cfg.kind || "agent job"} from ${NOUNS.update}${askNote}`;
     }
     case "create_task_from_pupdate": {
       const bits = [];
       if (cfg.task_type) bits.push(`type=${cfg.task_type}`);
-      return `create task from pupdate${bits.length ? ` (${bits.join(", ")})` : ""}`;
+      return `create task from ${NOUNS.update}${bits.length ? ` (${bits.join(", ")})` : ""}`;
     }
     case "dismiss_pupdate":
-      return "dismiss the matched pupdate";
+      return `dismiss the matched ${NOUNS.update}`;
     case "complete_linked_task":
       return "close tasks linked to the matched PR";
     case "skip":

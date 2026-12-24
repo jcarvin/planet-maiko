@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Handle, Position, useReactFlow } from "@xyflow/react";
 import { Crystal, Clock, X } from "@icons";
 import { useFlowOptions } from "./useFlowOptions";
+import { NOUNS, cap } from "../../../copy";
 
 const UNITS = ["minutes", "hours", "days"];
 const PRIORITIES = ["low", "normal", "high", "urgent"];
@@ -69,7 +70,7 @@ export default function TriggerNode({ id, data }) {
       className="flow-trigger-node"
       title={isSchedule
         ? "Fires this flow on a schedule"
-        : "Fires this flow when a matching pupdate arrives"}
+        : `Runs this flow when a matching ${NOUNS.update} arrives`}
     >
       {data.editable && (
         <button
@@ -167,14 +168,14 @@ export default function TriggerNode({ id, data }) {
         <>
           <div className="flow-trigger-head">
             <Crystal size={13} className="flow-trigger-icon" />
-            <span>When a pupdate arrives</span>
+            <span>When an {NOUNS.update} arrives</span>
           </div>
           <select
             className="flow-trigger-select nodrag nopan"
             value={cfg.pupdate_type || ""}
             onChange={(e) => patch({ pupdate_type: e.target.value })}
             onClick={stop}
-            title="Pupdate type to fire on"
+            title={`${cap(NOUNS.update)} type to run on`}
           >
             <option value="">any type</option>
             {grouped.map(([g, items]) => (

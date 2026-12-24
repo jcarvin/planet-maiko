@@ -8,6 +8,7 @@ import {
   iconForName,
   AGENT_ICON_CHOICES,
 } from "../../hooks/useAgentTypes";
+import { APP_NAME } from "../../copy";
 
 // Editor for a single AgentType (role). `type` null => create mode;
 // a type object => edit mode. The four built-ins are editable too;
@@ -168,7 +169,7 @@ export default function AgentTypeEditorModal({ type, onClose, onSaved }) {
             {isDefault && (
               <div className="agent-edit-note">
                 This is a built-in role. Saving changes keeps your edits
-                and stops Maiko from refreshing it on future updates.
+                and stops {APP_NAME} from refreshing it on future updates.
               </div>
             )}
 

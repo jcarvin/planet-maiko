@@ -23,6 +23,8 @@ resolve_action() in that package builds the flat lookup. This module
 is purely the spec/discovery side.
 """
 
+from planet_maiko.copy import NOUNS
+
 _PRIORITY = [
     {"value": "low", "label": "low"},
     {"value": "normal", "label": "normal"},
@@ -42,13 +44,13 @@ _TASK_TYPES = [
 BUILTIN_AUTOMATION_ACTIONS = [
     {
         "kind": "run_agent_job",
-        "label": "Run an agent job (pack-owned)",
+        "label": f"Run an agent job ({NOUNS['crew'].lower()}-owned)",
         "group": "Do work",
         "scopes": ["cycle"],
         "description": (
             "Spawn an agent to do a one-shot task: cartograph a repo, "
-            "investigate an incident, run a scheduled skill. Pack-owned: "
-            "lands on the Pack page, not the Tasks list."
+            "investigate an incident, run a scheduled skill. Shows up "
+            f"on the {NOUNS['crew']} page, not the Tasks list."
         ),
         "fields": [
             {"name": "kind", "type": "select", "label": "Kind", "default": "cartograph", "optionsKey": "agent_job_kinds"},
@@ -71,7 +73,7 @@ BUILTIN_AUTOMATION_ACTIONS = [
             "Dismissable."
         ),
         "fields": [
-            {"name": "title", "type": "string", "label": "Title", "placeholder": "e.g. 'CI has been red for 30 min' or '{pupdate_title}'", "help": "Defaults to the triggering pupdate's title. Supports tokens like {pupdate_title}, {repo}."},
+            {"name": "title", "type": "string", "label": "Title", "placeholder": "e.g. 'CI has been red for 30 min' or '{pupdate_title}'", "help": "Defaults to the triggering update's title. Supports tokens like {pupdate_title}, {repo}."},
             {"name": "body", "type": "textarea", "label": "Body", "rows": 2, "help": "Optional extra detail. Markdown. Supports {pupdate_body}, {pupdate_url}, {repo}."},
             {"name": "priority", "type": "select", "label": "Priority", "default": "normal", "options": _PRIORITY, "advanced": True},
             {"name": "url", "type": "string", "label": "Click-through URL", "placeholder": "https:// or {pupdate_url}", "advanced": True},
@@ -84,8 +86,8 @@ BUILTIN_AUTOMATION_ACTIONS = [
         "scopes": ["cycle"],
         "description": (
             "Create a task you own: a todo or coding task that lives on "
-            "the Tasks page. Use this when the work surfaces to you, not "
-            "the pack."
+            "the Tasks page. Use this when the work is for you, not "
+            "an agent."
         ),
         "fields": [
             {"name": "title", "type": "string", "label": "Title"},
@@ -99,18 +101,18 @@ BUILTIN_AUTOMATION_ACTIONS = [
     {
         "kind": "dismiss_pupdate",
         "label": "Dismiss it (archive)",
-        "group": "Handle the pupdate",
+        "group": "Handle the update",
         "scopes": ["pupdate"],
-        "description": "Archives the pupdate. Pure noise-reduction.",
+        "description": "Archives the update. Pure noise reduction.",
         "fields": [],
     },
     {
         "kind": "create_task_from_pupdate",
         "label": "Create a task from it (user-owed)",
-        "group": "Handle the pupdate",
+        "group": "Handle the update",
         "scopes": ["pupdate"],
         "description": (
-            "Uses the pupdate's title/priority as the task seed. Lands "
+            "Uses the update's title/priority as the task seed. Lands "
             "on the Tasks page as work you own."
         ),
         "fields": [
@@ -120,12 +122,12 @@ BUILTIN_AUTOMATION_ACTIONS = [
     },
     {
         "kind": "spawn_agent_job_from_pupdate",
-        "label": "Spawn an agent job from it (pack-owned)",
-        "group": "Handle the pupdate",
+        "label": f"Spawn an agent job from it ({NOUNS['crew'].lower()}-owned)",
+        "group": "Handle the update",
         "scopes": ["pupdate"],
         "description": (
-            "Pack handles this pupdate, e.g. incident -> investigate. "
-            "Job uses the pupdate's repo and title as context."
+            "An agent handles this update, e.g. incident -> investigate. "
+            "The job uses the update's repo and title as context."
         ),
         "fields": [
             {"name": "kind", "type": "select", "label": "Job kind", "default": "investigation", "optionsKey": "agent_job_kinds"},
@@ -139,21 +141,21 @@ BUILTIN_AUTOMATION_ACTIONS = [
     {
         "kind": "complete_linked_task",
         "label": "Close the linked task (PR merged / approved)",
-        "group": "Handle the pupdate",
+        "group": "Handle the update",
         "scopes": ["pupdate"],
         "description": (
-            "Closes tasks whose url matches the pupdate's url. Cleans "
-            "up worktrees for Maiko-owned coding tasks."
+            "Closes tasks whose url matches the update's url. Cleans "
+            "up worktrees for app-owned coding tasks."
         ),
         "fields": [],
     },
     {
         "kind": "skip",
         "label": "Skip it (acknowledge, no action)",
-        "group": "Handle the pupdate",
+        "group": "Handle the update",
         "scopes": ["pupdate"],
         "description": (
-            "Marks the pupdate processed without dispatching anything. "
+            "Marks the update processed without dispatching anything. "
             "Useful for 'ignore this pattern' without deleting the "
             "automation."
         ),

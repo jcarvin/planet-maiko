@@ -9,6 +9,7 @@ import PlaybookTab from "../PlaybookTab";
 import CardAvatar from "../CardAvatar";
 import ModalPortal from "../ModalPortal";
 import "./CampfireTab.css";
+import { HOST_NAME, NOUNS } from "../../copy";
 
 // Poll interval during the gather — fast enough that speech bubbles
 // feel alive as agents reply, slow enough not to hammer the server.
@@ -57,11 +58,11 @@ export default function AgentsInsightsTab() {
     setStarting(true);
     try {
       await api.startPackInsights();
-      showToast("Gathering the pack by moonlight… 🌙", "normal");
+      showToast(`${NOUNS.retro} started`, "normal");
       setDecisions({});
       await fetchAll();
     } catch (err) {
-      showToast(err.message || "Couldn't start gathering", "high");
+      showToast(err.message || `Couldn't start the ${NOUNS.retro.toLowerCase()}`, "high");
     }
     setStarting(false);
   };
@@ -78,7 +79,7 @@ export default function AgentsInsightsTab() {
       if (kept > 0) {
         showToast(`Dropped ${kept} · everything else merged into the pool`, "normal");
       } else {
-        showToast("Wrapped up — everything the pack shared stays in the pool", "normal");
+        showToast("Wrapped up. Everything shared stays in the pool.", "normal");
       }
       setDecisions({});
       setActiveAgent(null);
@@ -139,7 +140,7 @@ export default function AgentsInsightsTab() {
           onClick={() => setShowPlaybook((v) => !v)}
         >
           {showPlaybook ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-          <span>Pack Insights library</span>
+          <span>{NOUNS.retroLibrary}</span>
         </button>
         {showPlaybook && (
           <div className="campfire-library-body">
@@ -156,9 +157,9 @@ function IdleHero({ onStart, starting }) {
   return (
     <div className="campfire-idle">
       <div className="campfire-fire campfire-fire-dim">🌙</div>
-      <h3>Gather the pack around the fire</h3>
+      <h3>Start a {NOUNS.retro.toLowerCase()}</h3>
       <p>
-        Maiko will message every active agent and ask what they noticed today —
+        {HOST_NAME} will message every active agent and ask what they noticed today:
         coding rules (<em>feedback</em>) and tribal knowledge (<em>insights</em>).
         Each agent will also share a one-sentence summary of their day.
         You click an agent to review what they said and approve what sticks.
@@ -169,7 +170,7 @@ function IdleHero({ onStart, starting }) {
         disabled={starting}
       >
         {starting ? <Loader size={14} className="spin" /> : <Flame size={14} />}
-        {starting ? " Lighting the fire…" : " Start the gathering"}
+        {starting ? " Starting…" : ` Start ${NOUNS.retro.toLowerCase()}`}
       </button>
     </div>
   );
@@ -187,7 +188,7 @@ function CampfireScene({ agents, decisions, onOpenAgent, onWrapUp, onReset, wrap
       <div className="campfire-ring">
         {agents.length === 0 ? (
           <div className="campfire-empty">
-            The pack hasn't arrived yet… Maiko is waking them up.
+            Waiting for agents to respond…
           </div>
         ) : (
           agents.map((a) => (
@@ -204,7 +205,7 @@ function CampfireScene({ agents, decisions, onOpenAgent, onWrapUp, onReset, wrap
       <div className="campfire-progress">
         <span className="campfire-progress-text">
           {total === 0
-            ? "Waiting on the pack…"
+            ? "Waiting on agents…"
             : `${sharedCount} of ${total} shared`}
         </span>
         <div className="campfire-progress-actions">
@@ -361,7 +362,7 @@ function AgentGatherModal({ agent, decisions, onDecision, onClose }) {
 
         <div className="campfire-modal-footer">
           <span className="campfire-modal-hint">
-            Decisions are saved when you Wrap up the gathering.
+            Decisions are saved when you click Wrap up.
           </span>
           <button className="btn btn-sm btn-primary" onClick={onClose}>
             Done
@@ -389,7 +390,7 @@ function ReplyRow({ reply, decision, onDecision }) {
         <button
           className={`btn btn-xs ${decision === "drop" ? "btn-danger" : ""}`}
           onClick={() => onDecision("drop")}
-          title="Drop this — Maiko will remove it on Wrap up"
+          title="Drop this — it will be removed on Wrap up"
         >
           <X size={10} /> Drop
         </button>
@@ -403,11 +404,11 @@ function LegacyPanel({ packState, onReset }) {
   return (
     <div className="campfire-panel">
       <div className="campfire-panel-header">
-        <Flame size={14} /> Gathering in legacy state: {packState?.status}
+        <Flame size={14} /> {NOUNS.retro} in legacy state: {packState?.status}
       </div>
       <p style={{ fontSize: 12, color: "var(--text-muted)" }}>
-        The ritual advanced via an older endpoint. Hit Reset to return to idle
-        and start a fresh gathering.
+        This session was advanced by an older endpoint. Click Reset to return to idle
+        and start a new one.
       </p>
       <div className="campfire-panel-footer">
         <button className="btn" onClick={onReset}>

@@ -13,6 +13,8 @@ Prompt resolution order:
 import logging
 from pathlib import Path
 
+from planet_maiko.copy import APP_NAME, HOST_NAME
+
 logger = logging.getLogger(__name__)
 
 _PROMPTS_DIR = Path(__file__).resolve().parent.parent.parent / "prompts"  # -> planet_maiko/prompts/
@@ -157,6 +159,10 @@ def get_skill_prompt(skill_name, context):
         "day_of_week": now.strftime("%A"),
         "current_time": now.strftime("%I:%M %p"),
         "voice": _voice_reference(),
+        # Product and host names (copy.py). Listed after "voice" so
+        # {HOST_NAME} / {APP_NAME} inside the voice text get filled too.
+        "HOST_NAME": HOST_NAME,
+        "APP_NAME": APP_NAME,
     }
     context = {**base_context, **(context or {})}
 

@@ -19,6 +19,7 @@ Usage:
 import argparse
 import logging
 import sys
+from planet_maiko.copy import APP_NAME
 
 from planet_maiko.cli import admin_cmds, agent_cmds, lora_cmds
 
@@ -26,7 +27,7 @@ from planet_maiko.cli import admin_cmds, agent_cmds, lora_cmds
 def main():
     parser = argparse.ArgumentParser(
         prog="maiko",
-        description="Planet Maiko - Personal engineering intelligence dashboard",
+        description=f"{APP_NAME}: a local engineering dashboard and agent orchestrator",
     )
     subparsers = parser.add_subparsers(dest="command")
 
